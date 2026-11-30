@@ -29,6 +29,44 @@ jobs:
           npm run build
           npx cap sync android
 
+      - name: Generate Absher App Icon and Splash
+        run: |
+          if [ -f "public/absher-logo.png" ]; then
+            sudo apt-get update && sudo apt-get install -y python3-pil
+            python3 - << 'EOF'
+          import os
+          from PIL import Image
+
+          os.makedirs("assets", exist_ok=True)
+          src = Image.open("public/absher-logo.png").convert("RGBA")
+
+          # 1. Legacy icon (1024x1024 white background)
+          icon = Image.new("RGBA", (1024, 1024), (255, 255, 255, 255))
+          fg_legacy = src.copy()
+          fg_legacy.thumbnail((820, 820), Image.Resampling.LANCZOS)
+          icon.paste(fg_legacy, ((1024 - fg_legacy.width) // 2, (1024 - fg_legacy.height) // 2), fg_legacy)
+          icon.convert("RGB").save("assets/icon-only.png")
+
+          # 2. Adaptive foreground (1024x1024 transparent with safe padding)
+          fg = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+          fg_logo = src.copy()
+          fg_logo.thumbnail((600, 600), Image.Resampling.LANCZOS)
+          fg.paste(fg_logo, ((1024 - fg_logo.width) // 2, (1024 - fg_logo.height) // 2), fg_logo)
+          fg.save("assets/icon-foreground.png")
+
+          # 3. Adaptive background (1024x1024 solid white)
+          Image.new("RGB", (1024, 1024), (255, 255, 255)).save("assets/icon-background.png")
+
+          # 4. Splash screen (2732x2732 solid white with centered logo)
+          splash = Image.new("RGBA", (2732, 2732), (255, 255, 255, 255))
+          sp_logo = src.copy()
+          sp_logo.thumbnail((720, 720), Image.Resampling.LANCZOS)
+          splash.paste(sp_logo, ((2732 - sp_logo.width) // 2, (2732 - sp_logo.height) // 2), sp_logo)
+          splash.convert("RGB").save("assets/splash.png")
+          EOF
+            npx --yes @capacitor/assets generate --android --iconBackgroundColor '#FFFFFF' --iconBackgroundColorDark '#FFFFFF' --splashBackgroundColor '#FFFFFF' --splashBackgroundColorDark '#121212'
+          fi
+
       - name: Prepare Gradle and Build Debug APK
         run: |
           rm -f android/local.properties
@@ -38,5 +76,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Employee-Portal-APK
+          name: Absher-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk

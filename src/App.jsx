@@ -6,8 +6,9 @@ import {
   User, HeartPulse, Building2, ChevronDown, ChevronUp, ChevronRight,
   LogOut, Plus, Trash2, Edit, Users, Phone, Search, Settings, Bell,
   ArrowLeft, Copy, Check, Home, UserCheck, Briefcase, LayoutGrid,
-  MessageSquare, FileText, CreditCard, BookOpen, X, Upload, ShieldCheck,
-  Eye, EyeOff, PauseCircle, PlayCircle, AlertTriangle, Clock, Filter, ArrowUpDown, Key
+  FileText, CreditCard, BookOpen, X, Upload, ShieldCheck,
+  Eye, EyeOff, PauseCircle, PlayCircle, AlertTriangle, Clock, Filter, ArrowUpDown, Key,
+  Car, Fingerprint
 } from 'lucide-react';
 
 // ফোনের নেটিভ অ্যাপ (Capacitor) কি না তা নির্ণয় করা
@@ -127,7 +128,6 @@ function HomePage({ onLoginSuccess }) {
   const [loading, setLoading] = useState(false);
   const native = isNativeApp();
 
-  // লগইন সাবমিট হ্যান্ডলার
   const handleLogin = async (e) => {
     e.preventDefault();
     setError('');
@@ -147,61 +147,61 @@ function HomePage({ onLoginSuccess }) {
 
   return (
     <div
-      className="min-h-screen flex flex-col font-sans text-gray-800 bg-[#F5F6F7]"
+      className="min-h-screen flex flex-col font-sans text-white bg-[#121212]"
       style={{ paddingBottom: native ? 'max(env(safe-area-inset-bottom), 48px)' : undefined }}
     >
       {/* টপ ন্যাভবার */}
       <nav
-        className="bg-white shadow-sm sticky top-0 z-50"
+        className="bg-[#055D37] shadow-sm sticky top-0 z-50 border-b border-white/10"
         style={{ paddingTop: native ? 'max(env(safe-area-inset-top), 32px)' : undefined }}
       >
         <div className="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
           <div className="flex items-center gap-3">
-            <TopBrandLogos />
-            <span className="font-bold text-xl text-[#006B43]">Employee Portal</span>
+            <TopBrandLogos light />
+            <span className="font-bold text-xl text-white">Absher</span>
           </div>
         </div>
       </nav>
 
       {/* হিরো সেকশন ও লগইন কার্ড */}
-      <section className="bg-gradient-to-br from-[#005535] via-[#006B43] to-[#004D30] text-white py-14 px-4 flex-1 flex items-center">
+      <section className="bg-gradient-to-b from-[#055D37] via-[#093A25] to-[#121212] text-white py-12 px-4 flex-1 flex items-center">
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-10 items-center w-full">
           <div>
-            <span className="bg-white/15 text-emerald-50 text-xs px-3 py-1 rounded-full uppercase tracking-wider">
-              Digital Employee Platform
+            <span className="bg-white/15 text-[#A6E3C6] text-xs px-3 py-1 rounded-full uppercase tracking-wider">
+              Digital Services Platform
             </span>
             <h1 className="text-3xl md:text-5xl font-bold mt-4 leading-tight">
               Access Your Digital Documents & Profile
             </h1>
-            <p className="text-emerald-100 mt-4 text-sm md:text-base">
+            <p className="text-gray-300 mt-4 text-sm md:text-base">
               View your Resident ID, Passport, Personal Details, Sponsor, and Health Insurance anytime.
             </p>
           </div>
 
-          <div className="bg-white text-gray-800 rounded-2xl shadow-xl p-6 md:p-8 max-w-md w-full mx-auto">
-            <h2 className="text-xl font-bold text-[#006B43] mb-1">Log in</h2>
-            <p className="text-xs text-gray-500 mb-5">Enter your Username / ID & Password</p>
+          <div className="bg-[#242424] border border-[#363636] text-white rounded-2xl shadow-2xl p-6 md:p-8 max-w-md w-full mx-auto">
+            <h2 className="text-xl font-bold text-[#A6E3C6] mb-1">Log in</h2>
+            <p className="text-xs text-gray-400 mb-5">Enter your Username / ID & Password</p>
 
             {error && (
-              <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg mb-4 border border-red-200">
+              <div className="bg-red-950/70 text-red-300 text-sm p-3 rounded-lg mb-4 border border-red-800">
                 {error}
               </div>
             )}
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Username / ID</label>
+                <label className="block text-sm font-medium text-gray-200 mb-1">Username / ID</label>
                 <input
                   type="text"
                   required
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="e.g. admin or emp101"
-                  className="w-full border rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#006B43]"
+                  className="w-full bg-[#1A1A1A] border border-[#3A3A3A] text-white placeholder-gray-500 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#A6E3C6]"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Password</label>
+                <label className="block text-sm font-medium text-gray-200 mb-1">Password</label>
                 <div className="relative">
                   <input
                     type={showPassword ? 'text' : 'password'}
@@ -209,12 +209,12 @@ function HomePage({ onLoginSuccess }) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full border rounded-lg px-3 py-2.5 pe-10 focus:outline-none focus:ring-2 focus:ring-[#006B43]"
+                    className="w-full bg-[#1A1A1A] border border-[#3A3A3A] text-white placeholder-gray-500 rounded-lg px-3 py-2.5 pe-10 focus:outline-none focus:ring-2 focus:ring-[#A6E3C6]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 end-3 flex items-center text-gray-500 hover:text-[#006B43]"
+                    className="absolute inset-y-0 end-3 flex items-center text-gray-400 hover:text-[#A6E3C6]"
                     aria-label="Toggle password visibility"
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -224,7 +224,7 @@ function HomePage({ onLoginSuccess }) {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-[#006B43] hover:bg-[#005535] text-white font-semibold py-2.5 rounded-lg transition"
+                className="w-full bg-[#06623B] hover:bg-[#087A4A] text-white font-semibold py-2.5 rounded-lg transition"
               >
                 {loading ? 'Logging in...' : 'Log In'}
               </button>
@@ -234,17 +234,17 @@ function HomePage({ onLoginSuccess }) {
       </section>
 
       {/* ফুটার */}
-      <footer className="bg-[#003D26] text-emerald-100 py-5 px-4">
+      <footer className="bg-[#181818] border-t border-[#2A2A2A] text-gray-400 py-5 px-4">
         <div className="max-w-6xl mx-auto flex justify-between items-center text-xs">
-          <span>© 2026 Digital Employee Portal</span>
-          <span className="flex items-center gap-1"><Phone size={13} /> HR Support</span>
+          <span>© 2026 Absher Portal</span>
+          <span className="flex items-center gap-1 text-[#A6E3C6]"><Phone size={13} /> Support</span>
         </div>
       </footer>
     </div>
   );
 }
 
-/* ==================== ২. এমপ্লয়ী ড্যাশবোর্ড (Android Back Button + Safe Area + Live Sync) ==================== */
+/* ==================== ২. এমপ্লয়ী ড্যাশবোর্ড (Absher Dark Theme + Quick Access + Android Back) ==================== */
 function EmployeeAppShell({ username, onLogout }) {
   const [profile, setProfile] = useState(null);
   const [docLoading, setDocLoading] = useState(true);
@@ -321,7 +321,7 @@ function EmployeeAppShell({ username, onLogout }) {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // ব্যাকগ্রাউন্ডে প্রোফাইল ডাটা ফেচ করা (Hold বা Expired হলে অটো লগআউট হবে)
+  // ব্যাকগ্রাউন্ডে প্রোফাইল ডাটা ফেচ করা
   const fetchProfile = useCallback(async (silent = false) => {
     try {
       const res = await api.get('/Employees/my-profile');
@@ -400,21 +400,21 @@ function EmployeeAppShell({ username, onLogout }) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F5F6F8] flex flex-col md:flex-row font-sans select-none">
+    <div className="min-h-screen bg-[#121212] text-white flex flex-col md:flex-row font-sans select-none">
       {toastMessage && (
         <div
-          className="fixed left-1/2 -translate-x-1/2 bg-[#006B43] text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg z-50"
+          className="fixed left-1/2 -translate-x-1/2 bg-[#094A2D] border border-[#A6E3C6]/40 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg z-50 whitespace-nowrap"
           style={{ top: native ? 'max(env(safe-area-inset-top), 40px)' : '16px' }}
         >
           {toastMessage}
         </div>
       )}
 
-      {/* -------- ডেক্সটপ সাইডবার -------- */}
-      <aside className="hidden md:flex md:flex-col w-64 bg-white border-r border-gray-200 min-h-screen sticky top-0 h-screen shrink-0">
-        <div className="p-5 border-b border-gray-100 flex items-center gap-3">
-          <TopBrandLogos />
-          <span className="font-bold text-[#006B43] text-lg">Portal</span>
+      {/* -------- ডেক্সটপ সাইডবার (Dark Theme) -------- */}
+      <aside className="hidden md:flex md:flex-col w-64 bg-[#1A1A1A] border-r border-[#2C2C2C] min-h-screen sticky top-0 h-screen shrink-0">
+        <div className="p-5 border-b border-[#2C2C2C] flex items-center gap-3 bg-[#055D37]">
+          <TopBrandLogos light />
+          <span className="font-bold text-white text-lg">Absher</span>
         </div>
 
         <div className="p-4 flex-1 space-y-1.5">
@@ -427,8 +427,8 @@ function EmployeeAppShell({ username, onLogout }) {
                 onClick={() => navigateTo(item.id)}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition ${
                   active
-                    ? 'bg-[#DDF0E6] text-[#006B43] font-semibold'
-                    : 'text-gray-600 hover:bg-gray-50'
+                    ? 'bg-[#094A2D] text-[#A6E3C6] font-semibold'
+                    : 'text-gray-300 hover:bg-[#262626]'
                 }`}
               >
                 <Icon size={19} />
@@ -438,10 +438,10 @@ function EmployeeAppShell({ username, onLogout }) {
           })}
         </div>
 
-        <div className="p-4 border-t border-gray-100">
+        <div className="p-4 border-t border-[#2C2C2C]">
           <button
             onClick={onLogout}
-            className="w-full flex items-center justify-center gap-2 bg-red-50 text-red-600 hover:bg-red-100 py-2.5 rounded-xl text-sm font-semibold transition"
+            className="w-full flex items-center justify-center gap-2 bg-red-950/60 text-red-300 border border-red-900 hover:bg-red-900/60 py-2.5 rounded-xl text-sm font-semibold transition"
           >
             <LogOut size={17} /> Logout
           </button>
@@ -449,84 +449,91 @@ function EmployeeAppShell({ username, onLogout }) {
       </aside>
 
       {/* -------- মেইন কন্টেন্ট এরিয়া -------- */}
-      <div className="flex-1 flex flex-col min-h-screen pb-32 md:pb-8">
+      <div className="flex-1 flex flex-col min-h-screen pb-24 md:pb-8 bg-[#121212]">
         {screen === 'home' && (
           <>
+            {/* টপ সবুজ হেডার */}
             <header
-              className="bg-white md:bg-[#F5F6F8] px-4 md:px-8 pt-4 pb-3 flex items-center justify-between sticky top-0 z-30 border-b md:border-b-0 border-gray-100"
+              className="bg-[#055D37] px-4 md:px-8 pt-3 pb-3 flex items-center justify-between sticky top-0 z-30"
               style={{ paddingTop: native ? 'max(env(safe-area-inset-top), 34px)' : undefined }}
             >
               <div className="md:hidden">
-                <TopBrandLogos />
+                <TopBrandLogos light />
               </div>
-              <h1 className="hidden md:block text-xl font-bold text-[#1C1E21]">Dashboard</h1>
+              <h1 className="hidden md:block text-xl font-bold text-white">Home</h1>
 
-              <div className="flex items-center gap-3 text-[#006B43]">
+              <div className="flex items-center gap-2 text-[#A6E3C6]">
                 <button
                   type="button"
                   onClick={() => navigateTo('personalDetails')}
-                  className="p-2 rounded-full active:bg-emerald-50 touch-manipulation"
+                  className="p-2 rounded-full active:bg-white/10 touch-manipulation"
                   title="Search Details"
                 >
-                  <Search size={20} strokeWidth={2} />
+                  <Search size={22} strokeWidth={1.9} />
                 </button>
                 <button
                   type="button"
                   onClick={() => navigateTo('profile')}
-                  className="p-2 rounded-full active:bg-emerald-50 touch-manipulation"
+                  className="p-2 rounded-full active:bg-white/10 touch-manipulation"
                   title="Profile Settings"
                 >
-                  <Settings size={20} strokeWidth={2} />
+                  <Settings size={22} strokeWidth={1.9} />
                 </button>
                 <button
                   type="button"
                   onClick={() => fetchProfile(true)}
-                  className="p-2 rounded-full active:bg-emerald-50 touch-manipulation"
+                  className="p-2 rounded-full active:bg-white/10 touch-manipulation"
                   title="Refresh Profile"
                 >
-                  <Bell size={20} strokeWidth={2} />
+                  <Bell size={22} strokeWidth={1.9} />
                 </button>
                 <button
                   type="button"
                   onClick={onLogout}
                   title="Logout"
-                  className="text-red-600 md:hidden p-2 rounded-full active:bg-red-50 touch-manipulation"
+                  className="text-red-300 md:hidden p-2 rounded-full active:bg-white/10 touch-manipulation"
                 >
                   <LogOut size={20} />
                 </button>
               </div>
             </header>
 
-            <div className="w-full max-w-5xl mx-auto px-4 md:px-8 pt-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <div className="lg:col-span-6 space-y-4">
+            {/* প্রোফাইল কার্ড + সার্ভে + ডিজিটাল ডকুমেন্টস */}
+            <div className="relative">
+              {/* উপরের অর্ধেক সবুজ ব্যাকড্রপ (স্ক্রিনশটের মতো কার্ডের পেছনে) */}
+              <div className="absolute top-0 left-0 right-0 h-16 bg-[#055D37] pointer-events-none" />
+
+              <div className="relative z-10 w-full max-w-5xl mx-auto px-4 md:px-8 pt-2 pb-6 space-y-5">
+                {/* ইউজার প্রোফাইল কার্ড */}
                 <div
                   onClick={() => navigateTo('profile')}
-                  className="bg-white rounded-2xl p-4 shadow-[0_1px_4px_rgba(0,0,0,0.05)] flex items-center gap-4 cursor-pointer active:scale-[0.99] transition touch-manipulation"
+                  className="bg-[#2B2B2B] border border-[#3A3A3A] rounded-2xl p-4 shadow-lg flex items-center gap-4 cursor-pointer active:scale-[0.99] transition touch-manipulation"
                 >
                   <Avatar photoUrl={profile?.photoUrl} size="w-14 h-16" />
-                  <div className="flex-1">
-                    <h2 className="font-bold text-[#1C1E21] text-[17px] tracking-wide leading-snug">
+                  <div className="flex-1 min-w-0">
+                    <h2 className="font-bold text-white text-[19px] tracking-wide leading-snug truncate">
                       {empName}
                     </h2>
-                    <p className="text-gray-500 text-sm mt-0.5">ID No.: {idNumber}</p>
+                    <p className="text-gray-300 text-sm mt-1">ID No.: {idNumber}</p>
                   </div>
-                  <ChevronRight className="text-gray-400" size={20} />
+                  <ChevronRight className="text-gray-400 shrink-0" size={20} />
                 </div>
 
-                <div className="bg-[#DDF0E6] rounded-2xl p-4 flex items-start gap-3">
-                  <div className="bg-[#006B43] text-white p-2 rounded-lg shrink-0 mt-0.5">
-                    <FileText size={18} />
+                {/* সার্ভে কার্ড (ডার্ক ফরেস্ট গ্রিন) */}
+                <div className="bg-[#0B4F30] rounded-2xl p-4 flex items-start gap-3.5 shadow-md">
+                  <div className="bg-[#A6E3C6] text-[#0B4F30] p-2.5 rounded-xl shrink-0 mt-0.5">
+                    <FileText size={20} strokeWidth={2} />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-semibold text-[#1C1E21] text-sm">Take a Quick Survey</h3>
-                    <p className="text-xs text-gray-600 mt-1 leading-relaxed">
-                      Share your experience with Portal to help us improve.
+                    <h3 className="font-semibold text-white text-[17px]">Take a Quick Survey</h3>
+                    <p className="text-sm text-gray-200/90 mt-1.5 leading-relaxed">
+                      Share your experience with Absher to help us improve.
                     </p>
-                    <div className="text-right mt-2">
+                    <div className="text-right mt-4">
                       <button
                         type="button"
                         onClick={() => showToast('Thank you! Survey feature coming soon.')}
-                        className="text-[#006B43] font-semibold text-xs hover:underline py-1 px-2"
+                        className="text-[#A6E3C6] font-semibold text-sm hover:underline py-1 px-2"
                       >
                         Start Survey
                       </button>
@@ -534,81 +541,163 @@ function EmployeeAppShell({ username, onLogout }) {
                   </div>
                 </div>
 
+                {/* মাই ডিজিটাল ডকুমেন্টস */}
                 <div className="pt-1">
-                  <h3 className="font-bold text-[#1C1E21] text-base mb-3">Quick Access</h3>
-                  <div className="grid grid-cols-2 gap-3">
-                    <button
-                      type="button"
-                      onClick={() => navigateTo('passport')}
-                      className="bg-white p-4 rounded-2xl shadow-[0_1px_4px_rgba(0,0,0,0.05)] flex items-center gap-3 text-left hover:border-[#006B43] border border-transparent transition touch-manipulation"
+                  <h3 className="font-bold text-white text-[21px] mb-3.5">My Digital Documents</h3>
+
+                  {docLoading ? (
+                    <div className="bg-[#242424] border border-[#343434] rounded-2xl h-56 flex flex-col items-center justify-center shadow-sm">
+                      <AbsherBarcodeLogo large light />
+                      <span className="text-xs text-gray-400 mt-3">Loading...</span>
+                    </div>
+                  ) : profile?.digitalDocImageUrl ? (
+                    <div
+                      onClick={() => openFullScreenImage(resolveImageUrl(profile.digitalDocImageUrl))}
+                      className="rounded-2xl overflow-hidden shadow-xl border border-[#363636] bg-[#1E1E1E] cursor-pointer active:scale-[0.98] transition"
                     >
-                      <BookOpen className="text-[#006B43]" size={22} />
-                      <span className="text-sm font-medium text-gray-700">My Passport</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigateTo('residentId')}
-                      className="bg-white p-4 rounded-2xl shadow-[0_1px_4px_rgba(0,0,0,0.05)] flex items-center gap-3 text-left hover:border-[#006B43] border border-transparent transition touch-manipulation"
-                    >
-                      <CreditCard className="text-[#006B43]" size={22} />
-                      <span className="text-sm font-medium text-gray-700">Resident ID</span>
-                    </button>
-                  </div>
+                      <img
+                        src={resolveImageUrl(profile.digitalDocImageUrl)}
+                        alt="Digital Document"
+                        className="w-full h-56 md:h-72 object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div className="bg-[#242424] rounded-2xl p-10 text-center text-gray-400 text-sm border border-dashed border-[#3D3D3D]">
+                      No Digital Document image uploaded.
+                    </div>
+                  )}
                 </div>
-              </div>
-
-              <div className="lg:col-span-6">
-                <h3 className="font-bold text-[#1C1E21] text-base mb-3">My Digital Documents</h3>
-
-                {docLoading ? (
-                  <div className="bg-white rounded-2xl h-56 flex flex-col items-center justify-center shadow-sm">
-                    <AbsherBarcodeLogo large />
-                    <span className="text-xs text-gray-500 mt-3">Loading...</span>
-                  </div>
-                ) : profile?.digitalDocImageUrl ? (
-                  <div
-                    onClick={() => openFullScreenImage(resolveImageUrl(profile.digitalDocImageUrl))}
-                    className="rounded-2xl overflow-hidden shadow-md border border-gray-200 bg-white cursor-pointer active:scale-[0.98] transition"
-                  >
-                    <img
-                      src={resolveImageUrl(profile.digitalDocImageUrl)}
-                      alt="Digital Document"
-                      className="w-full h-56 md:h-64 object-cover"
-                    />
-                  </div>
-                ) : (
-                  <div className="bg-white rounded-2xl p-10 text-center text-gray-400 text-sm border border-dashed">
-                    No Digital Document image uploaded.
-                  </div>
-                )}
               </div>
             </div>
 
+            {/* My Digital Documents-এর ঠিক নিচে Quick Access সেকশন (সবুজ ব্যাকগ্রাউন্ড) */}
+            <section className="relative bg-[#06623B] px-4 md:px-8 pt-6 pb-10 overflow-hidden">
+              {/* টপ-বাম পাশে হালকা ডেকোরেটিভ প্যাটার্ন */}
+              <div className="absolute top-0 left-0 opacity-15 pointer-events-none select-none">
+                <AbsherDecorativePattern />
+              </div>
+
+              <div className="relative z-10 w-full max-w-5xl mx-auto space-y-4">
+                <h3 className="font-bold text-white text-[22px] tracking-tight">Quick Access</h3>
+
+                {/* ১. My Vehicles (ফুল-উইডথ কার্ড) */}
+                <button
+                  type="button"
+                  onClick={() => showToast('My Vehicles: No registered vehicles found.')}
+                  className="w-full bg-[#2A2A2A] hover:bg-[#323232] rounded-2xl p-5 flex items-start gap-4 text-left shadow-md active:scale-[0.99] transition touch-manipulation"
+                >
+                  <div className="text-[#A6E3C6] shrink-0 mt-1">
+                    <Car size={34} strokeWidth={1.6} />
+                  </div>
+                  <div>
+                    <div className="font-bold text-white text-[17px]">My Vehicles</div>
+                    <p className="text-sm text-gray-300 mt-1.5 leading-relaxed">
+                      View details, renew documents, report accidents, and much more.
+                    </p>
+                  </div>
+                </button>
+
+                {/* ২. মাঝের ৪টি কার্ড (২x২ গ্রিড) */}
+                <div className="grid grid-cols-2 gap-3.5">
+                  <button
+                    type="button"
+                    onClick={() => showToast('Authentication Services opened.')}
+                    className="bg-[#2A2A2A] hover:bg-[#323232] rounded-2xl p-5 text-left flex flex-col justify-between min-h-[145px] shadow-md active:scale-[0.98] transition touch-manipulation"
+                  >
+                    <div className="text-[#A6E3C6]">
+                      <Fingerprint size={36} strokeWidth={1.5} />
+                    </div>
+                    <div className="font-semibold text-white text-[16px] leading-snug mt-4">
+                      Authentication Services
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('passport')}
+                    className="bg-[#2A2A2A] hover:bg-[#323232] rounded-2xl p-5 text-left flex flex-col justify-between min-h-[145px] shadow-md active:scale-[0.98] transition touch-manipulation"
+                  >
+                    <div className="text-[#A6E3C6]">
+                      <TravelMapIcon />
+                    </div>
+                    <div className="font-semibold text-white text-[16px] leading-snug mt-4">
+                      Absher Travel
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => showToast('Report Minor Accident service.')}
+                    className="bg-[#2A2A2A] hover:bg-[#323232] rounded-2xl p-5 text-left flex flex-col justify-between min-h-[145px] shadow-md active:scale-[0.98] transition touch-manipulation"
+                  >
+                    <div className="text-[#A6E3C6]">
+                      <MinorAccidentIcon />
+                    </div>
+                    <div className="font-semibold text-white text-[16px] leading-snug mt-4">
+                      Report Minor Accident
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('profile')}
+                    className="bg-[#2A2A2A] hover:bg-[#323232] rounded-2xl p-5 text-left flex flex-col justify-between min-h-[145px] shadow-md active:scale-[0.98] transition touch-manipulation"
+                  >
+                    <div className="text-[#A6E3C6]">
+                      <ResidentPhotoIcon />
+                    </div>
+                    <div className="font-semibold text-white text-[16px] leading-snug mt-4">
+                      Update Resident Photo
+                    </div>
+                  </button>
+                </div>
+
+                {/* ৩. My Weapons (ফুল-উইডথ কার্ড) */}
+                <button
+                  type="button"
+                  onClick={() => showToast('My Weapons: No carry permits found.')}
+                  className="w-full bg-[#2A2A2A] hover:bg-[#323232] rounded-2xl p-5 flex items-start gap-4 text-left shadow-md active:scale-[0.99] transition touch-manipulation"
+                >
+                  <div className="text-[#A6E3C6] shrink-0 mt-1">
+                    <WeaponIcon />
+                  </div>
+                  <div>
+                    <div className="font-bold text-white text-[17px]">My Weapons</div>
+                    <p className="text-sm text-gray-300 mt-1.5 leading-relaxed">
+                      View weapons details, issue and view carry permits
+                    </p>
+                  </div>
+                </button>
+              </div>
+            </section>
+
+            {/* ফ্লোটিং চ্যাট বাটন (মিন্ট গ্রিন) */}
             <button
               type="button"
-              onClick={() => showToast('HR Support Chat: Contact your administrator.')}
-              style={{ bottom: native ? 'calc(max(env(safe-area-inset-bottom), 50px) + 72px)' : undefined }}
-              className="fixed bottom-20 right-4 md:bottom-6 md:right-6 w-12 h-12 bg-[#006B43] text-white rounded-full shadow-lg flex items-center justify-center hover:bg-[#005535] z-30 touch-manipulation"
+              onClick={() => showToast('Absher Assistant: Contact your administrator for help.')}
+              style={{ bottom: native ? 'calc(max(env(safe-area-inset-bottom), 50px) + 74px)' : undefined }}
+              className="fixed bottom-20 right-4 md:bottom-6 md:right-6 w-14 h-14 bg-[#A6E3C6] text-[#121212] rounded-full shadow-2xl flex items-center justify-center hover:bg-[#8EDAB6] z-30 touch-manipulation"
             >
-              <MessageSquare size={22} />
+              <AssistantChatIcon />
             </button>
           </>
         )}
 
+        {/* -------- My Profile স্ক্রিন (Dark Theme) -------- */}
         {screen === 'profile' && (
           <>
             <SubHeader title="My Profile" onBack={() => goBack('home')} />
             <div className="w-full max-w-4xl mx-auto p-4 md:p-8 grid grid-cols-1 md:grid-cols-12 gap-5">
               <div className="md:col-span-5">
-                <div className="bg-white rounded-2xl p-6 shadow-[0_1px_4px_rgba(0,0,0,0.05)] text-center mt-8 md:mt-0 relative">
+                <div className="bg-[#242424] border border-[#343434] rounded-2xl p-6 shadow-md text-center mt-8 md:mt-0 relative">
                   <div className="-mt-14 md:mt-0 mb-3 flex justify-center">
-                    <Avatar photoUrl={profile?.photoUrl} size="w-20 h-24 shadow-md border-2 border-white" />
+                    <Avatar photoUrl={profile?.photoUrl} size="w-20 h-24 shadow-md border-2 border-[#3E3E3E]" />
                   </div>
-                  <h2 className="font-bold text-[#1C1E21] text-lg tracking-wide">{empName}</h2>
-                  <div className="flex items-center justify-center gap-1.5 text-sm text-gray-500 mt-1">
+                  <h2 className="font-bold text-white text-lg tracking-wide">{empName}</h2>
+                  <div className="flex items-center justify-center gap-1.5 text-sm text-gray-400 mt-1">
                     <span>ID No. {idNumber}</span>
                     {idNumber !== '-' && (
-                      <button type="button" onClick={() => copyToClipboard(idNumber)} className="text-[#006B43] p-1">
+                      <button type="button" onClick={() => copyToClipboard(idNumber)} className="text-[#A6E3C6] p-1">
                         {copiedText === idNumber ? <Check size={15} /> : <Copy size={15} />}
                       </button>
                     )}
@@ -616,7 +705,7 @@ function EmployeeAppShell({ username, onLogout }) {
                   <button
                     type="button"
                     onClick={() => navigateTo('personalDetails')}
-                    className="mt-4 text-[#006B43] font-semibold text-sm inline-flex items-center gap-1 hover:underline py-1.5 px-3 rounded-lg active:bg-emerald-50 touch-manipulation"
+                    className="mt-4 text-[#A6E3C6] font-semibold text-sm inline-flex items-center gap-1 hover:underline py-1.5 px-3 rounded-lg active:bg-white/5 touch-manipulation"
                   >
                     My Personal Details <ChevronRight size={16} />
                   </button>
@@ -628,48 +717,48 @@ function EmployeeAppShell({ username, onLogout }) {
                   <button
                     type="button"
                     onClick={() => navigateTo('passport')}
-                    className="bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(0,0,0,0.05)] text-left space-y-4 active:scale-[0.98] transition touch-manipulation"
+                    className="bg-[#242424] border border-[#343434] rounded-2xl p-5 shadow-md text-left space-y-4 active:scale-[0.98] transition touch-manipulation"
                   >
-                    <BookOpen className="text-[#006B43]" size={26} strokeWidth={1.7} />
-                    <div className="font-medium text-gray-800 text-sm">My Passport</div>
+                    <BookOpen className="text-[#A6E3C6]" size={26} strokeWidth={1.7} />
+                    <div className="font-medium text-white text-sm">My Passport</div>
                   </button>
                   <button
                     type="button"
                     onClick={() => navigateTo('residentId')}
-                    className="bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(0,0,0,0.05)] text-left space-y-4 active:scale-[0.98] transition touch-manipulation"
+                    className="bg-[#242424] border border-[#343434] rounded-2xl p-5 shadow-md text-left space-y-4 active:scale-[0.98] transition touch-manipulation"
                   >
-                    <CreditCard className="text-[#006B43]" size={26} strokeWidth={1.7} />
-                    <div className="font-medium text-gray-800 text-sm">My Resident ID</div>
+                    <CreditCard className="text-[#A6E3C6]" size={26} strokeWidth={1.7} />
+                    <div className="font-medium text-white text-sm">My Resident ID</div>
                   </button>
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-[0_1px_4px_rgba(0,0,0,0.05)] divide-y divide-gray-100">
+                <div className="bg-[#242424] border border-[#343434] rounded-2xl shadow-md divide-y divide-[#343434]">
                   <button
                     type="button"
                     onClick={() => showToast('No active Visa records found.')}
-                    className="w-full p-4 flex items-center justify-between text-gray-700 active:bg-gray-50 touch-manipulation"
+                    className="w-full p-4 flex items-center justify-between text-gray-200 active:bg-white/5 touch-manipulation"
                   >
                     <div className="flex items-center gap-3.5">
-                      <FileText className="text-[#006B43]" size={22} strokeWidth={1.7} />
+                      <FileText className="text-[#A6E3C6]" size={22} strokeWidth={1.7} />
                       <span className="text-sm font-medium">My Visa</span>
                     </div>
-                    <ChevronRight className="text-gray-400" size={18} />
+                    <ChevronRight className="text-gray-500" size={18} />
                   </button>
                   <button
                     type="button"
                     onClick={() => showToast('No Driving License records found.')}
-                    className="w-full p-4 flex items-center justify-between text-gray-700 active:bg-gray-50 touch-manipulation"
+                    className="w-full p-4 flex items-center justify-between text-gray-200 active:bg-white/5 touch-manipulation"
                   >
                     <div className="flex items-center gap-3.5">
-                      <CreditCard className="text-[#006B43]" size={22} strokeWidth={1.7} />
+                      <CreditCard className="text-[#A6E3C6]" size={22} strokeWidth={1.7} />
                       <span className="text-sm font-medium">My Driving License</span>
                     </div>
-                    <ChevronRight className="text-gray-400" size={18} />
+                    <ChevronRight className="text-gray-500" size={18} />
                   </button>
                 </div>
 
-                <div className="bg-gradient-to-r from-[#005938] via-[#0B734B] to-[#3B9E75] rounded-2xl p-5 text-white flex justify-end items-center shadow-sm">
-                  <span className="bg-white/25 backdrop-blur-xs px-4 py-1.5 rounded-full text-xs font-semibold">
+                <div className="bg-gradient-to-r from-[#055D37] via-[#077245] to-[#1D8C5C] rounded-2xl p-5 text-white flex justify-end items-center shadow-md">
+                  <span className="bg-black/25 backdrop-blur-xs px-4 py-1.5 rounded-full text-xs font-semibold text-[#E8FFF4]">
                     {profile?.travelStatus === 'Outside' ? 'Outside Kingdom' : 'Inside Kingdom'}
                   </span>
                 </div>
@@ -678,21 +767,22 @@ function EmployeeAppShell({ username, onLogout }) {
           </>
         )}
 
+        {/* -------- My Passport স্ক্রিন (Dark Theme) -------- */}
         {screen === 'passport' && (
           <>
             <SubHeader title="My Passport" onBack={() => goBack('profile')} />
             <div className="w-full max-w-3xl mx-auto p-4 md:p-8 space-y-4">
-              <div className="bg-white rounded-2xl p-4 shadow-[0_1px_4px_rgba(0,0,0,0.05)]">
-                <div className="text-xs text-gray-500">Amount deposit</div>
-                <div className="font-semibold text-gray-800 mt-1 text-sm">
+              <div className="bg-[#242424] border border-[#343434] rounded-2xl p-4 shadow-md">
+                <div className="text-xs text-gray-400">Amount deposit</div>
+                <div className="font-semibold text-white mt-1 text-sm">
                   {profile?.passportDeposit || 'SAR 0.00'}
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(0,0,0,0.05)] space-y-4">
-                <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
-                  <BookOpen className="text-[#006B43]" size={24} strokeWidth={1.7} />
-                  <h3 className="font-bold text-gray-800 text-base">
+              <div className="bg-[#242424] border border-[#343434] rounded-2xl p-5 shadow-md space-y-4">
+                <div className="flex items-center gap-3 pb-3 border-b border-[#343434]">
+                  <BookOpen className="text-[#A6E3C6]" size={24} strokeWidth={1.7} />
+                  <h3 className="font-bold text-white text-base">
                     {profile?.passportType ? `${profile.passportType} Passport` : 'Normal Passport'}
                   </h3>
                 </div>
@@ -712,13 +802,13 @@ function EmployeeAppShell({ username, onLogout }) {
                 </div>
 
                 {profile?.passportImageUrl && (
-                  <div className="pt-3 border-t border-gray-100">
-                    <div className="text-xs font-semibold text-gray-700 mb-2">Passport Image</div>
+                  <div className="pt-3 border-t border-[#343434]">
+                    <div className="text-xs font-semibold text-gray-300 mb-2">Passport Image</div>
                     <img
                       src={resolveImageUrl(profile.passportImageUrl)}
                       alt="Passport"
                       onClick={() => openFullScreenImage(resolveImageUrl(profile.passportImageUrl))}
-                      className="w-full max-w-md h-48 object-cover rounded-xl border cursor-pointer"
+                      className="w-full max-w-md h-48 object-cover rounded-xl border border-[#3A3A3A] cursor-pointer"
                     />
                   </div>
                 )}
@@ -727,14 +817,15 @@ function EmployeeAppShell({ username, onLogout }) {
           </>
         )}
 
+        {/* -------- My Resident ID স্ক্রিন (Dark Theme) -------- */}
         {screen === 'residentId' && (
           <>
             <SubHeader title="My Resident ID" onBack={() => goBack('profile')} />
             <div className="w-full max-w-3xl mx-auto p-4 md:p-8">
-              <div className="bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(0,0,0,0.05)] space-y-4">
-                <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
-                  <CreditCard className="text-[#006B43]" size={24} strokeWidth={1.7} />
-                  <h3 className="font-bold text-gray-800 text-base">My Resident ID</h3>
+              <div className="bg-[#242424] border border-[#343434] rounded-2xl p-5 shadow-md space-y-4">
+                <div className="flex items-center gap-3 pb-3 border-b border-[#343434]">
+                  <CreditCard className="text-[#A6E3C6]" size={24} strokeWidth={1.7} />
+                  <h3 className="font-bold text-white text-base">My Resident ID</h3>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <DetailItem
@@ -753,15 +844,16 @@ function EmployeeAppShell({ username, onLogout }) {
           </>
         )}
 
+        {/* -------- Personal Details স্ক্রিন (Dark Theme) -------- */}
         {screen === 'personalDetails' && (
           <PersonalDetailsScreen profile={profile} onBack={() => goBack('profile')} />
         )}
       </div>
 
-      {/* মোবাইল বটম ন্যাভিগেশন */}
+      {/* মোবাইল বটম ন্যাভিগেশন (ডার্ক গ্রে বার) */}
       <nav
-        className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-2 pt-2 flex justify-around items-center z-40 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]"
-        style={{ paddingBottom: native ? 'max(env(safe-area-inset-bottom), 50px)' : '8px' }}
+        className="md:hidden fixed bottom-0 left-0 right-0 bg-[#262626] border-t border-[#383838] px-2 pt-2 flex justify-around items-center z-40 shadow-[0_-2px_12px_rgba(0,0,0,0.45)]"
+        style={{ paddingBottom: native ? 'max(env(safe-area-inset-bottom), 50px)' : '10px' }}
       >
         {[
           { id: 'Home', label: 'Home', icon: Home },
@@ -788,12 +880,14 @@ function EmployeeAppShell({ username, onLogout }) {
                   showToast(`${item.label} section coming soon.`);
                 }
               }}
-              className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl active:bg-emerald-50 touch-manipulation ${
-                active ? 'text-[#006B43]' : 'text-gray-500'
+              className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl active:bg-white/10 touch-manipulation ${
+                active ? 'text-[#A6E3C6]' : 'text-gray-400'
               }`}
             >
-              <Icon size={21} strokeWidth={active ? 2.4 : 1.8} />
-              <span className="text-[11px] font-medium">{item.label}</span>
+              <Icon size={21} strokeWidth={active ? 2.3 : 1.7} />
+              <span className={`text-[11px] font-medium ${active ? 'text-white' : 'text-gray-400'}`}>
+                {item.label}
+              </span>
             </button>
           );
         })}
@@ -802,7 +896,7 @@ function EmployeeAppShell({ username, onLogout }) {
       {/* ফুল-স্ক্রিন ইমেজ ভিউয়ার */}
       {fullScreenImage && (
         <div
-          className="fixed inset-0 bg-[#121212]/95 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-[#0A0A0A]/95 z-50 flex items-center justify-center p-4"
           style={{
             paddingTop: native ? 'max(env(safe-area-inset-top), 40px)' : '16px',
             paddingBottom: native ? 'max(env(safe-area-inset-bottom), 54px)' : '16px'
@@ -827,39 +921,124 @@ function EmployeeAppShell({ username, onLogout }) {
   );
 }
 
-/* ==================== হেল্পার কম্পোনেন্টসমূহ ==================== */
-function TopBrandLogos() {
+/* ==================== ব্র্যান্ড লোগো ও কাস্টম আইকনসমূহ ==================== */
+function TopBrandLogos({ light = false }) {
   return (
-    <div className="flex items-center gap-2.5">
-      <AbsherBarcodeLogo />
-      <div className="w-8 h-8 rounded-full border-2 border-[#006B43] flex items-center justify-center text-[#006B43] bg-[#E8F5EE]">
-        <ShieldCheck size={18} strokeWidth={2.2} />
+    <div className="flex items-center gap-3">
+      <AbsherBarcodeLogo light={light} />
+      <div
+        className={`w-9 h-9 rounded-full border-2 flex items-center justify-center ${
+          light
+            ? 'border-white/90 text-white bg-white/10'
+            : 'border-[#006B43] text-[#006B43] bg-[#E8F5EE]'
+        }`}
+      >
+        <ShieldCheck size={19} strokeWidth={2} />
       </div>
     </div>
   );
 }
 
-function AbsherBarcodeLogo({ large = false }) {
-  const h = large ? 'h-11' : 'h-7';
+function AbsherBarcodeLogo({ large = false, light = false }) {
+  const fill = light ? '#FFFFFF' : '#008248';
+  const sizeClass = large ? 'h-12 w-12' : 'h-8 w-8';
   return (
-    <div className={`flex items-end gap-[2.5px] ${h}`}>
-      <div className="w-[3px] h-full bg-[#006B43] rounded-full" />
-      <div className="w-[3px] h-4/5 bg-[#006B43] rounded-full" />
-      <div className="w-[3px] h-full bg-[#006B43] rounded-full" />
-      <div className="w-[3px] h-3/5 bg-[#006B43] rounded-full" />
-      <div className="w-[3px] h-full bg-[#006B43] rounded-full" />
-      <div className="w-[3px] h-4/5 bg-[#006B43] rounded-full" />
-      <div className="w-[3px] h-full bg-[#006B43] rounded-full" />
-    </div>
+    <svg viewBox="0 0 64 76" className={sizeClass} fill="none" aria-label="Absher Logo">
+      {/* ৬টি ভার্টিক্যাল বার ও ডট (Absher স্টাইল) */}
+      <rect x="6" y="24" width="6.5" height="44" rx="3" fill={fill} />
+      <circle cx="20.5" cy="18" r="3.4" fill={fill} />
+      <rect x="17.2" y="24" width="6.5" height="33" rx="3" fill={fill} />
+      <circle cx="31.5" cy="18" r="3.4" fill={fill} />
+      <rect x="28.2" y="24" width="6.5" height="33" rx="3" fill={fill} />
+      <circle cx="42.5" cy="18" r="3.4" fill={fill} />
+      <rect x="39.2" y="24" width="6.5" height="33" rx="3" fill={fill} />
+      <rect x="49.5" y="16" width="6.5" height="41" rx="3" fill={fill} />
+      <circle cx="52.7" cy="63" r="3.4" fill={fill} />
+      <path d="M58.5 7.5C58.5 4.5 61 2 64 2V9.5H58.5V7.5Z" fill={fill} />
+    </svg>
+  );
+}
+
+function AbsherDecorativePattern() {
+  return (
+    <svg width="240" height="72" viewBox="0 0 240 72" fill="none">
+      <g stroke="#A6E3C6" strokeWidth="1.5">
+        <rect x="8" y="-12" width="12" height="58" rx="4" />
+        <rect x="30" y="-12" width="12" height="44" rx="4" />
+        <rect x="52" y="-12" width="12" height="64" rx="4" />
+        <rect x="74" y="-12" width="12" height="48" rx="4" />
+        <rect x="96" y="-12" width="12" height="60" rx="4" />
+        <rect x="118" y="-12" width="12" height="42" rx="4" />
+        <rect x="140" y="-12" width="12" height="54" rx="4" />
+        <rect x="162" y="-12" width="12" height="38" rx="4" />
+      </g>
+    </svg>
+  );
+}
+
+function TravelMapIcon() {
+  return (
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <polygon points="3 7 9 4 15 7 21 4 21 18 15 21 9 18 3 21 3 7" />
+      <line x1="9" y1="4" x2="9" y2="18" />
+      <line x1="15" y1="7" x2="15" y2="21" />
+      <circle cx="10.5" cy="9.5" r="2.2" fill="#2A2A2A" />
+    </svg>
+  );
+}
+
+function MinorAccidentIcon() {
+  return (
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 14l1.5-4.5A2 2 0 0 1 6.4 8h4.2" />
+      <path d="M2 14h10v4H2z" />
+      <circle cx="5" cy="18" r="1.5" />
+      <rect x="13" y="5" width="8" height="13" rx="1.5" />
+      <line x1="15.5" y1="9" x2="18.5" y2="9" />
+      <line x1="15.5" y1="12" x2="18.5" y2="12" />
+      <line x1="15.5" y1="15" x2="17.5" y2="15" />
+    </svg>
+  );
+}
+
+function ResidentPhotoIcon() {
+  return (
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="7" y="6" width="13" height="14" rx="2" />
+      <path d="M4 16V5a2 2 0 0 1 2-2h9" />
+      <circle cx="13.5" cy="11.5" r="2.2" />
+      <path d="M10 17.5c.8-1.7 2.1-2.5 3.5-2.5s2.7.8 3.5 2.5" />
+    </svg>
+  );
+}
+
+function WeaponIcon() {
+  return (
+    <svg width="36" height="36" viewBox="0 0 28 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 7h20a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-7l-1.5 2H11l-2 6H4.5l1.8-7.5H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" />
+      <path d="M11 12.5h3.5l-.8 2.5H10.5" />
+    </svg>
+  );
+}
+
+function AssistantChatIcon() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 12v3a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h8" />
+      <circle cx="9.5" cy="10.5" r="0.7" fill="currentColor" />
+      <circle cx="12.5" cy="10.5" r="0.7" fill="currentColor" />
+      <circle cx="15.5" cy="10.5" r="0.7" fill="currentColor" />
+      <path d="M19 3v4M17 5h4" />
+    </svg>
   );
 }
 
 function Avatar({ photoUrl, size = 'w-12 h-12' }) {
   const src = resolveImageUrl(photoUrl);
   return src ? (
-    <img src={src} alt="User" className={`${size} rounded-lg object-cover border border-gray-200`} />
+    <img src={src} alt="User" className={`${size} rounded-xl object-cover border border-[#444]`} />
   ) : (
-    <div className={`${size} rounded-lg bg-[#E6F2ED] text-[#006B43] flex items-center justify-center`}>
+    <div className={`${size} rounded-xl bg-[#094A2D] text-[#A6E3C6] flex items-center justify-center`}>
       <User size={26} />
     </div>
   );
@@ -869,18 +1048,18 @@ function SubHeader({ title, onBack }) {
   const native = isNativeApp();
   return (
     <header
-      className="bg-white md:bg-[#F5F6F8] px-4 py-3 flex items-center gap-2 sticky top-0 z-30 shadow-[0_1px_3px_rgba(0,0,0,0.04)]"
+      className="bg-[#181818] border-b border-[#2C2C2C] px-4 py-3 flex items-center gap-2 sticky top-0 z-30"
       style={{ paddingTop: native ? 'max(env(safe-area-inset-top), 34px)' : undefined }}
     >
       <button
         type="button"
         onClick={onBack}
         aria-label="Go Back"
-        className="text-[#006B43] p-2.5 -ml-2 rounded-full hover:bg-emerald-50 active:bg-emerald-100 transition touch-manipulation flex items-center justify-center"
+        className="text-[#A6E3C6] p-2.5 -ml-2 rounded-full hover:bg-white/10 active:bg-white/15 transition touch-manipulation flex items-center justify-center"
       >
         <ArrowLeft size={24} strokeWidth={2.3} />
       </button>
-      <h1 className="font-semibold text-gray-800 text-[18px]">{title}</h1>
+      <h1 className="font-semibold text-white text-[18px]">{title}</h1>
     </header>
   );
 }
@@ -889,11 +1068,11 @@ function DetailItem({ label, value, copyable, copied, onCopy }) {
   return (
     <div className="flex justify-between items-center">
       <div>
-        <div className="text-xs font-semibold text-gray-700">{label}</div>
-        <div className="text-sm text-gray-500 mt-0.5">{value}</div>
+        <div className="text-xs font-semibold text-gray-400">{label}</div>
+        <div className="text-sm text-white mt-0.5">{value}</div>
       </div>
       {copyable && (
-        <button type="button" onClick={onCopy} className="text-[#006B43] p-2 hover:bg-emerald-50 rounded-lg touch-manipulation">
+        <button type="button" onClick={onCopy} className="text-[#A6E3C6] p-2 hover:bg-white/10 rounded-lg touch-manipulation">
           {copied ? <Check size={17} /> : <Copy size={17} />}
         </button>
       )}
@@ -933,7 +1112,7 @@ function PersonalDetailsScreen({ profile, onBack }) {
           title="Sponsor Details"
           isOpen={open === 'sponsor'}
           onToggle={() => toggle('sponsor')}
-          icon={<User className="text-[#006B43]" size={20} />}
+          icon={<User className="text-[#A6E3C6]" size={20} />}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             <DetailItem label="Sponsor Name" value={profile?.sponsor?.sponsorName || '-'} />
@@ -946,7 +1125,7 @@ function PersonalDetailsScreen({ profile, onBack }) {
           title="Health Insurance"
           isOpen={open === 'insurance'}
           onToggle={() => toggle('insurance')}
-          icon={<HeartPulse className="text-[#006B43]" size={20} />}
+          icon={<HeartPulse className="text-[#A6E3C6]" size={20} />}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             <DetailItem label="Provider" value={profile?.insurance?.providerName || '-'} />
@@ -961,7 +1140,7 @@ function PersonalDetailsScreen({ profile, onBack }) {
           title="Hajj Details"
           isOpen={open === 'hajj'}
           onToggle={() => toggle('hajj')}
-          icon={<Building2 className="text-[#006B43]" size={20} />}
+          icon={<Building2 className="text-[#A6E3C6]" size={20} />}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             <DetailItem label="Permit Status" value={profile?.hajjDetail?.permitStatus || '-'} />
@@ -976,15 +1155,15 @@ function PersonalDetailsScreen({ profile, onBack }) {
 
 function AccordionCard({ title, icon, isOpen, onToggle, children }) {
   return (
-    <div className="bg-white rounded-2xl shadow-[0_1px_4px_rgba(0,0,0,0.05)] overflow-hidden">
+    <div className="bg-[#242424] border border-[#343434] rounded-2xl shadow-md overflow-hidden">
       <button type="button" onClick={onToggle} className="w-full px-4 py-4 flex items-center justify-between text-left touch-manipulation">
         <div className="flex items-center gap-3">
           {icon}
-          <span className="font-semibold text-gray-800 text-sm">{title}</span>
+          <span className="font-semibold text-white text-sm">{title}</span>
         </div>
         {isOpen ? <ChevronUp className="text-gray-400" size={18} /> : <ChevronDown className="text-gray-400" size={18} />}
       </button>
-      {isOpen && <div className="px-5 pb-5 pt-2 border-t border-gray-100 space-y-3">{children}</div>}
+      {isOpen && <div className="px-5 pb-5 pt-3 border-t border-[#343434] space-y-3">{children}</div>}
     </div>
   );
 }
@@ -1018,7 +1197,6 @@ function AdminDashboard({ username, onLogout }) {
   const [scanning, setScanning] = useState(false);
   const [form, setForm] = useState(emptyForm);
 
-  // ইউজারনেম ও পাসওয়ার্ড দেখানোর ও কপি করার স্টেট
   const [savedCreds, setSavedCreds] = useState(getSavedCredentialsMap);
   const [visiblePasswords, setVisiblePasswords] = useState({});
   const [copiedCredKey, setCopiedCredKey] = useState('');
@@ -1033,7 +1211,6 @@ function AdminDashboard({ username, onLogout }) {
     const list = res.data || [];
     setEmployees(list);
 
-    // নতুন তৈরি হওয়া ইউজারের username দিয়ে সংরক্ষিত পাসওয়ার্ডকে employeeId-এর সাথে লিংক করা
     const currentMap = getSavedCredentialsMap();
     let changed = false;
     list.forEach((emp) => {
@@ -1051,7 +1228,6 @@ function AdminDashboard({ username, onLogout }) {
 
   useEffect(() => { loadEmployees(); }, []);
 
-  // ফোনের ব্যাক বাটন চাপলে অ্যাডমিন ফর্ম খোলা থাকলে সেটি বন্ধ হবে
   useEffect(() => {
     const handlePopState = () => {
       if (showForm) {
@@ -1068,7 +1244,6 @@ function AdminDashboard({ username, onLogout }) {
     setShowForm(true);
   };
 
-  // নির্দিষ্ট এমপ্লয়ীর ইউজারনেম ও পাসওয়ার্ড বের করার হেল্পার
   const getEmployeeCredentials = useCallback((emp) => {
     const apiUsername = emp.user?.username || emp.username || '';
     const byId = savedCreds[String(emp.employeeId)];
@@ -1334,7 +1509,7 @@ function AdminDashboard({ username, onLogout }) {
       loadEmployees();
     } catch (err) {
       const data = err.response?.data;
-      const msg = typeof data === 'string'
+      const msg = typeof data === 'string' && data.trim()
         ? data
         : data?.errors
           ? Object.values(data.errors).flat().join('\n')
@@ -1354,12 +1529,12 @@ function AdminDashboard({ username, onLogout }) {
 
   return (
     <div
-      className="min-h-screen bg-[#F5F6F7] pb-24"
+      className="min-h-screen bg-[#F5F6F7] text-gray-800 pb-24"
       style={{ paddingBottom: native ? 'max(env(safe-area-inset-bottom), 64px)' : undefined }}
     >
       {/* অ্যাডমিন ন্যাভবার */}
       <nav
-        className="bg-[#006B43] text-white px-6 py-4 flex justify-between items-center shadow sticky top-0 z-30"
+        className="bg-[#055D37] text-white px-6 py-4 flex justify-between items-center shadow sticky top-0 z-30"
         style={{ paddingTop: native ? 'max(env(safe-area-inset-top), 34px)' : undefined }}
       >
         <div className="flex items-center gap-2 font-bold text-lg">
@@ -1384,7 +1559,7 @@ function AdminDashboard({ username, onLogout }) {
                 openFormWithHistory();
               }
             }}
-            className="bg-[#006B43] hover:bg-[#005535] text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium"
+            className="bg-[#055D37] hover:bg-[#04492B] text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium"
           >
             <Plus size={18} /> {showForm ? 'Close Form' : 'Add New Employee'}
           </button>
@@ -1405,7 +1580,7 @@ function AdminDashboard({ username, onLogout }) {
           <button
             onClick={() => setStatusFilter('active')}
             className={`p-3.5 rounded-xl border text-left transition ${
-              statusFilter === 'active' ? 'bg-[#006B43] text-white border-[#006B43]' : 'bg-white text-[#006B43] border-emerald-200 hover:border-[#006B43]'
+              statusFilter === 'active' ? 'bg-[#055D37] text-white border-[#055D37]' : 'bg-white text-[#055D37] border-emerald-200 hover:border-[#055D37]'
             }`}
           >
             <div className="text-xs font-medium">Active Users</div>
@@ -1451,7 +1626,7 @@ function AdminDashboard({ username, onLogout }) {
         {showForm && (
           <form onSubmit={handleSubmit} autoComplete="off" className="bg-white p-6 rounded-xl shadow-md mb-8 space-y-6">
             <div>
-              <h3 className="font-bold text-[#006B43] border-b pb-2 mb-4">1. Pictures Upload (Employee, Digital Doc, Passport)</h3>
+              <h3 className="font-bold text-[#055D37] border-b pb-2 mb-4">1. Pictures Upload (Employee, Digital Doc, Passport)</h3>
               <div className="grid md:grid-cols-3 gap-4">
                 <ImageUploadBox
                   label="Employee Picture (Auto-cropped from Doc)"
@@ -1474,7 +1649,7 @@ function AdminDashboard({ username, onLogout }) {
               </div>
 
               {scanning && (
-                <div className="mt-3 text-xs font-semibold text-[#006B43] bg-[#DDF0E6] px-4 py-2 rounded-lg">
+                <div className="mt-3 text-xs font-semibold text-[#055D37] bg-[#DDF0E6] px-4 py-2 rounded-lg">
                   Scanning document & auto-filling details... Please wait.
                 </div>
               )}
@@ -1492,7 +1667,7 @@ function AdminDashboard({ username, onLogout }) {
             </div>
 
             <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4">
-              <h3 className="font-bold text-[#006B43] mb-3 flex items-center gap-2 text-sm">
+              <h3 className="font-bold text-[#055D37] mb-3 flex items-center gap-2 text-sm">
                 <Clock size={17} /> Portal Access Control (Expiry Date & Temporary Hold)
               </h3>
               <div className="grid md:grid-cols-3 gap-4 items-end">
@@ -1509,21 +1684,21 @@ function AdminDashboard({ username, onLogout }) {
                   <button
                     type="button"
                     onClick={() => setForm({ ...form, accessExpiryDate: addDaysToToday(30) })}
-                    className="text-xs bg-white border border-gray-300 hover:border-[#006B43] px-2.5 py-1.5 rounded"
+                    className="text-xs bg-white border border-gray-300 hover:border-[#055D37] px-2.5 py-1.5 rounded"
                   >
                     +1 Month
                   </button>
                   <button
                     type="button"
                     onClick={() => setForm({ ...form, accessExpiryDate: addDaysToToday(180) })}
-                    className="text-xs bg-white border border-gray-300 hover:border-[#006B43] px-2.5 py-1.5 rounded"
+                    className="text-xs bg-white border border-gray-300 hover:border-[#055D37] px-2.5 py-1.5 rounded"
                   >
                     +6 Months
                   </button>
                   <button
                     type="button"
                     onClick={() => setForm({ ...form, accessExpiryDate: addDaysToToday(365) })}
-                    className="text-xs bg-white border border-gray-300 hover:border-[#006B43] px-2.5 py-1.5 rounded"
+                    className="text-xs bg-white border border-gray-300 hover:border-[#055D37] px-2.5 py-1.5 rounded"
                   >
                     +1 Year
                   </button>
@@ -1552,9 +1727,8 @@ function AdminDashboard({ username, onLogout }) {
             </div>
 
             <div>
-              <h3 className="font-bold text-[#006B43] border-b pb-2 mb-4">2. Login & Personal Details</h3>
+              <h3 className="font-bold text-[#055D37] border-b pb-2 mb-4">2. Login & Personal Details</h3>
 
-              {/* এডিট মোডে বর্তমান সংরক্ষিত ইউজারনেম ও পাসওয়ার্ড বক্স */}
               {editingId && (
                 <div className="mb-4 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div className="flex flex-wrap items-center gap-4">
@@ -1609,14 +1783,14 @@ function AdminDashboard({ username, onLogout }) {
                     <button
                       type="button"
                       onClick={() => setShowEmpPassword(!showEmpPassword)}
-                      className="absolute inset-y-0 end-2.5 flex items-center text-gray-500 hover:text-[#006B43]"
+                      className="absolute inset-y-0 end-2.5 flex items-center text-gray-500 hover:text-[#055D37]"
                     >
                       {showEmpPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                     </button>
                   </div>
                 </Field>
                 <Field label="Full Name *">
-                  <input required placeholder="e.g. NAIM FAKIR" className="w-full border p-2 rounded" value={form.fullName} onChange={e => setForm({...form, fullName: e.target.value})} />
+                  <input required placeholder="e.g. SAJID MOLLA" className="w-full border p-2 rounded" value={form.fullName} onChange={e => setForm({...form, fullName: e.target.value})} />
                 </Field>
                 <Field label="Birth City">
                   <input placeholder="e.g. Dhaka" className="w-full border p-2 rounded" value={form.birthCity} onChange={e => setForm({...form, birthCity: e.target.value})} />
@@ -1662,12 +1836,12 @@ function AdminDashboard({ username, onLogout }) {
             </div>
 
             <div>
-              <h3 className="font-bold text-[#006B43] border-b pb-2 mb-4">
+              <h3 className="font-bold text-[#055D37] border-b pb-2 mb-4">
                 3. Resident ID Details <span className="text-xs font-normal text-gray-500">(ID Version will be auto-saved as 1)</span>
               </h3>
               <div className="grid md:grid-cols-3 gap-4">
                 <Field label="Resident ID Number">
-                  <input placeholder="e.g. 2614964688" className="w-full border p-2 rounded" value={form.residentIdNumber} onChange={e => setForm({...form, residentIdNumber: e.target.value})} />
+                  <input placeholder="e.g. 2631107279" className="w-full border p-2 rounded" value={form.residentIdNumber} onChange={e => setForm({...form, residentIdNumber: e.target.value})} />
                 </Field>
                 <Field label="Resident ID Issuing Date">
                   <input type="date" className="w-full border p-2 rounded" value={form.residentIdIssueDate} onChange={e => setForm({...form, residentIdIssueDate: e.target.value})} />
@@ -1679,7 +1853,7 @@ function AdminDashboard({ username, onLogout }) {
             </div>
 
             <div>
-              <h3 className="font-bold text-[#006B43] border-b pb-2 mb-4">4. Passport Details</h3>
+              <h3 className="font-bold text-[#055D37] border-b pb-2 mb-4">4. Passport Details</h3>
               <div className="grid md:grid-cols-3 gap-4">
                 <Field label="Passport Number">
                   <input placeholder="e.g. A17566682" className="w-full border p-2 rounded" value={form.passportNumber} onChange={e => setForm({...form, passportNumber: e.target.value})} />
@@ -1706,7 +1880,7 @@ function AdminDashboard({ username, onLogout }) {
             </div>
 
             <div>
-              <h3 className="font-bold text-[#006B43] border-b pb-2 mb-4">5. Sponsor, Health Insurance & Hajj Details</h3>
+              <h3 className="font-bold text-[#055D37] border-b pb-2 mb-4">5. Sponsor, Health Insurance & Hajj Details</h3>
               <div className="grid md:grid-cols-3 gap-4">
                 <Field label="Sponsor Name">
                   <input placeholder="Sponsor Name" className="w-full border p-2 rounded" value={form.sponsorName} onChange={e => setForm({...form, sponsorName: e.target.value})} />
@@ -1757,7 +1931,7 @@ function AdminDashboard({ username, onLogout }) {
               <button
                 type="submit"
                 disabled={!!uploadingField || scanning}
-                className="bg-[#006B43] text-white px-6 py-2 rounded-lg font-semibold hover:bg-[#005535]"
+                className="bg-[#055D37] text-white px-6 py-2 rounded-lg font-semibold hover:bg-[#04492B]"
               >
                 {editingId ? 'Update Employee' : 'Save Employee'}
               </button>
@@ -1774,7 +1948,7 @@ function AdminDashboard({ username, onLogout }) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by Name, Username, Resident ID, or Passport No..."
-              className="w-full border border-gray-200 rounded-lg pl-10 pr-8 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#006B43]"
+              className="w-full border border-gray-200 rounded-lg pl-10 pr-8 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#055D37]"
             />
             {searchQuery && (
               <button
@@ -1788,7 +1962,7 @@ function AdminDashboard({ username, onLogout }) {
 
           <div className="flex flex-wrap gap-2">
             <div className="flex items-center gap-1.5 border border-gray-200 rounded-lg px-2.5 py-1.5 bg-gray-50">
-              <Filter size={15} className="text-[#006B43]" />
+              <Filter size={15} className="text-[#055D37]" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
@@ -1803,7 +1977,7 @@ function AdminDashboard({ username, onLogout }) {
             </div>
 
             <div className="flex items-center gap-1.5 border border-gray-200 rounded-lg px-2.5 py-1.5 bg-gray-50">
-              <ArrowUpDown size={15} className="text-[#006B43]" />
+              <ArrowUpDown size={15} className="text-[#055D37]" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
@@ -1865,7 +2039,6 @@ function AdminDashboard({ username, onLogout }) {
                       </div>
                     </td>
 
-                    {/* ইউজারনেম ও পাসওয়ার্ড দেখার ও কপি করার কলাম */}
                     <td className="p-4 text-xs">
                       <div className="space-y-1">
                         <div className="flex items-center gap-1.5">
@@ -1875,7 +2048,7 @@ function AdminDashboard({ username, onLogout }) {
                             <button
                               type="button"
                               onClick={() => copyCredentialText(`u-${emp.employeeId}`, cred.username)}
-                              className="text-[#006B43] hover:bg-emerald-50 p-1 rounded"
+                              className="text-[#055D37] hover:bg-emerald-50 p-1 rounded"
                               title="Copy Username"
                             >
                               {copiedCredKey === `u-${emp.employeeId}` ? <Check size={13} /> : <Copy size={13} />}
@@ -1893,7 +2066,7 @@ function AdminDashboard({ username, onLogout }) {
                               <button
                                 type="button"
                                 onClick={() => togglePasswordVisibility(emp.employeeId)}
-                                className="text-gray-500 hover:text-[#006B43] p-1 rounded"
+                                className="text-gray-500 hover:text-[#055D37] p-1 rounded"
                                 title={isPassVisible ? 'Hide Password' : 'Show Password'}
                               >
                                 {isPassVisible ? <EyeOff size={13} /> : <Eye size={13} />}
@@ -1901,7 +2074,7 @@ function AdminDashboard({ username, onLogout }) {
                               <button
                                 type="button"
                                 onClick={() => copyCredentialText(`p-${emp.employeeId}`, cred.password)}
-                                className="text-[#006B43] hover:bg-emerald-50 p-1 rounded"
+                                className="text-[#055D37] hover:bg-emerald-50 p-1 rounded"
                                 title="Copy Password"
                               >
                                 {copiedCredKey === `p-${emp.employeeId}` ? <Check size={13} /> : <Copy size={13} />}
@@ -1944,7 +2117,7 @@ function AdminDashboard({ username, onLogout }) {
                         </span>
                       )}
                       {status.code === 'active' && (
-                        <span className="bg-[#DDF0E6] text-[#006B43] px-2.5 py-1 rounded-full text-xs font-semibold">
+                        <span className="bg-[#DDF0E6] text-[#055D37] px-2.5 py-1 rounded-full text-xs font-semibold">
                           Active
                         </span>
                       )}
@@ -1965,7 +2138,7 @@ function AdminDashboard({ username, onLogout }) {
 
                       <button
                         onClick={() => startEdit(emp)}
-                        className="text-[#006B43] hover:bg-emerald-50 p-1.5 rounded-lg transition"
+                        className="text-[#055D37] hover:bg-emerald-50 p-1.5 rounded-lg transition"
                         title="Edit"
                       >
                         <Edit size={18} />
@@ -2019,7 +2192,7 @@ function ImageUploadBox({ label, imageUrl, uploading, onChange }) {
           No image selected
         </div>
       )}
-      <label className="inline-flex items-center gap-1.5 bg-[#006B43] text-white text-xs px-3 py-1.5 rounded-lg cursor-pointer hover:bg-[#005535]">
+      <label className="inline-flex items-center gap-1.5 bg-[#055D37] text-white text-xs px-3 py-1.5 rounded-lg cursor-pointer hover:bg-[#04492B]">
         <Upload size={14} />
         {uploading ? 'Uploading...' : 'Choose Picture'}
         <input type="file" accept="image/*" className="hidden" onChange={onChange} />
