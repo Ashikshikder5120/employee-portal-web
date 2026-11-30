@@ -18,6 +18,15 @@ const formatDate = (iso) => {
   return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : d;
 };
 
+// ছবির লিংক থেকে http:// ডোমেইন বাদ দিয়ে রিলেটিভ পাথ (/uploads/...) তৈরি করার হেল্পার
+const resolveImageUrl = (url) => {
+  if (!url) return '';
+  if (url.startsWith('data:') || url.startsWith('blob:')) return url;
+  let clean = url.replace(/\\/g, '/').replace(/^https?:\/\/[^/]+/i, '');
+  if (!clean.startsWith('/')) clean = '/' + clean;
+  return clean;
+};
+
 // আজকের তারিখ থেকে নির্দিষ্ট দিন যোগ করার হেল্পার (YYYY-MM-DD)
 const addDaysToToday = (days) => {
   const date = new Date();
@@ -25,7 +34,7 @@ const addDaysToToday = (days) => {
   return date.toISOString().split('T')[0];
 };
 
-// ইউজারের অ্যাক্সেস স্ট্যাটাস (Active, Expiring Soon, On Hold, Expired) নির্ণয় করা
+// ইউজারের অ্যাক্সেস স্ট্যাটাস (Active, Expiring Soon, On Hold, Expired) নির্ণয় করা
 const getAccessStatus = (emp) => {
   const isOnHold = emp.user?.isOnHold ?? false;
   const expiryIso = emp.user?.accessExpiryDate;
@@ -207,7 +216,7 @@ function HomePage({ onLoginSuccess }) {
   );
 }
 
-/* ==================== ২. এমপ্লয়ী ড্যাশবোর্ড (Real-Time Live Sync + Responsive) ==================== */
+/* ==================== ২. এমপ্লয়ী ড্যাশবোর্ড (Real-Time Live Sync + Responsive) ==================== */
 function EmployeeAppShell({ username, onLogout }) {
   const [profile, setProfile] = useState(null);
   const [docLoading, setDocLoading] = useState(true);
@@ -250,7 +259,7 @@ function EmployeeAppShell({ username, onLogout }) {
     fetchProfile(false);
   }, [fetchProfile]);
 
-  // SignalR রিয়েল-টাইম কানেকশন
+  // SignalR রিয়েল-টাইম কানেকশন
   useEffect(() => {
     const baseUrl = (api.defaults.baseURL || '').replace(/\/api\/?$/, '');
     const hubUrl = `${baseUrl}/hubs/portal`;
@@ -345,7 +354,7 @@ function EmployeeAppShell({ username, onLogout }) {
         </div>
       </aside>
 
-      {/* -------- মেইন কন্টেন্ট এরিয়া -------- */}
+      {/* -------- মেইন কন্টেন্ট এরিয়া -------- */}
       <div className="flex-1 flex flex-col min-h-screen pb-20 md:pb-8">
         {screen === 'home' && (
           <>
@@ -429,11 +438,11 @@ function EmployeeAppShell({ username, onLogout }) {
                   </div>
                 ) : profile?.digitalDocImageUrl ? (
                   <div
-                    onClick={() => setFullScreenImage(profile.digitalDocImageUrl)}
+                    onClick={() => setFullScreenImage(resolveImageUrl(profile.digitalDocImageUrl))}
                     className="rounded-2xl overflow-hidden shadow-md border border-gray-200 bg-white cursor-pointer active:scale-[0.98] transition"
                   >
                     <img
-                      src={profile.digitalDocImageUrl}
+                      src={resolveImageUrl(profile.digitalDocImageUrl)}
                       alt="Digital Document"
                       className="w-full h-56 md:h-64 object-cover"
                     />
@@ -555,9 +564,9 @@ function EmployeeAppShell({ username, onLogout }) {
                   <div className="pt-3 border-t border-gray-100">
                     <div className="text-xs font-semibold text-gray-700 mb-2">Passport Image</div>
                     <img
-                      src={profile.passportImageUrl}
+                      src={resolveImageUrl(profile.passportImageUrl)}
                       alt="Passport"
-                      onClick={() => setFullScreenImage(profile.passportImageUrl)}
+                      onClick={() => setFullScreenImage(resolveImageUrl(profile.passportImageUrl))}
                       className="w-full max-w-md h-48 object-cover rounded-xl border cursor-pointer"
                     />
                   </div>
@@ -627,7 +636,7 @@ function EmployeeAppShell({ username, onLogout }) {
         })}
       </nav>
 
-      {/* ফুল-স্ক্রিন ইমেজ ভিউয়ার */}
+      {/* ফুল-স্ক্রিন ইমেজ ভিউয়ার */}
       {fullScreenImage && (
         <div className="fixed inset-0 bg-[#121212]/95 z-50 flex items-center justify-center p-4">
           <button
@@ -637,7 +646,7 @@ function EmployeeAppShell({ username, onLogout }) {
             <X size={26} />
           </button>
           <img
-            src={fullScreenImage}
+            src={resolveImageUrl(fullScreenImage)}
             alt="Full Document"
             className="max-w-full max-h-[85vh] rounded-xl object-contain shadow-2xl"
           />
@@ -675,8 +684,9 @@ function AbsherBarcodeLogo({ large = false }) {
 }
 
 function Avatar({ photoUrl, size = 'w-12 h-12' }) {
-  return photoUrl ? (
-    <img src={photoUrl} alt="User" className={`${size} rounded-lg object-cover border border-gray-200`} />
+  const src = resolveImageUrl(photoUrl);
+  return src ? (
+    <img src={src} alt="User" className={`${size} rounded-lg object-cover border border-gray-200`} />
   ) : (
     <div className={`${size} rounded-lg bg-[#E6F2ED] text-[#006B43] flex items-center justify-center`}>
       <User size={26} />
@@ -833,7 +843,7 @@ function AdminDashboard({ username, onLogout }) {
   const [statusFilter, setStatusFilter] = useState('all'); // all | active | expiring | hold | expired
   const [sortBy, setSortBy] = useState('newest'); // newest | name_asc | name_desc | expiry_asc | resident_id
 
-  // সব এমপ্লয়ীর তালিকা লোড করা
+  // সব এমপ্লয়ীর তালিকা লোড করা
   const loadEmployees = async () => {
     const res = await api.get('/Employees');
     setEmployees(res.data);
@@ -900,7 +910,7 @@ function AdminDashboard({ username, onLogout }) {
     });
   }, [employees, searchQuery, statusFilter, sortBy]);
 
-  // এক ক্লিকে ইউজারকে সাময়িক Hold / Activate করা
+  // এক ক্লিকে ইউজারকে সাময়িক Hold / Activate করা
   const handleToggleHold = async (emp) => {
     try {
       await api.patch(`/Employees/${emp.employeeId}/toggle-hold`);
@@ -920,14 +930,14 @@ function AdminDashboard({ username, onLogout }) {
       const formData = new FormData();
       formData.append('file', file);
       const res = await api.post('/Employees/upload', formData);
-      setForm((prev) => ({ ...prev, [fieldName]: res.data.url }));
+      setForm((prev) => ({ ...prev, [fieldName]: resolveImageUrl(res.data.url) }));
 
       if (fieldName === 'digitalDocImageUrl') {
         const croppedPhotoFile = await extractPhotoFromDocument(file);
         const photoFormData = new FormData();
         photoFormData.append('file', croppedPhotoFile);
         const photoRes = await api.post('/Employees/upload', photoFormData);
-        setForm((prev) => ({ ...prev, photoUrl: photoRes.data.url }));
+        setForm((prev) => ({ ...prev, photoUrl: resolveImageUrl(photoRes.data.url) }));
       }
 
       if (fieldName === 'digitalDocImageUrl' || fieldName === 'passportImageUrl') {
@@ -949,7 +959,7 @@ function AdminDashboard({ username, onLogout }) {
     }
   };
 
-  // এডিট করা ডাটা দিয়ে নতুন Digital Document ছবি তৈরি ও আপলোড করা
+  // এডিট করা ডাটা দিয়ে নতুন Digital Document ছবি তৈরি ও আপলোড করা
   const handleRegenerateDocument = async () => {
     setUploadingField('digitalDocImageUrl');
     try {
@@ -957,7 +967,7 @@ function AdminDashboard({ username, onLogout }) {
       const formData = new FormData();
       formData.append('file', newFile);
       const res = await api.post('/Employees/upload', formData);
-      setForm((prev) => ({ ...prev, digitalDocImageUrl: res.data.url }));
+      setForm((prev) => ({ ...prev, digitalDocImageUrl: resolveImageUrl(res.data.url) }));
       alert('New Digital Document generated & updated in preview!');
     } catch {
       alert('Failed to generate document.');
@@ -973,7 +983,7 @@ function AdminDashboard({ username, onLogout }) {
       username: 'unchanged',
       password: 'unchanged',
       fullName: emp.fullName || '',
-      photoUrl: emp.photoUrl || '',
+      photoUrl: resolveImageUrl(emp.photoUrl || ''),
       isOnHold: emp.user?.isOnHold ?? false,
       accessExpiryDate: emp.user?.accessExpiryDate ? emp.user.accessExpiryDate.split('T')[0] : '',
       birthCity: emp.birthCity || '',
@@ -987,12 +997,12 @@ function AdminDashboard({ username, onLogout }) {
       biometricsCollected: !!emp.biometricsCollected,
       travelStatus: emp.travelStatus || 'Inside',
 
-      digitalDocImageUrl: emp.digitalDocImageUrl || '',
+      digitalDocImageUrl: resolveImageUrl(emp.digitalDocImageUrl || ''),
       residentIdNumber: emp.residentIdNumber || '',
       residentIdIssueDate: emp.residentIdIssueDate ? emp.residentIdIssueDate.split('T')[0] : '',
       residentIdExpiryDate: emp.residentIdExpiryDate ? emp.residentIdExpiryDate.split('T')[0] : '',
 
-      passportImageUrl: emp.passportImageUrl || '',
+      passportImageUrl: resolveImageUrl(emp.passportImageUrl || ''),
       passportNumber: emp.passportNumber || '',
       passportType: emp.passportType || 'Normal',
       passportIssueDate: emp.passportIssueDate ? emp.passportIssueDate.split('T')[0] : '',
@@ -1017,7 +1027,7 @@ function AdminDashboard({ username, onLogout }) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // নতুন এমপ্লয়ী সেভ বা আপডেট করা
+  // নতুন এমপ্লয়ী সেভ বা আপডেট করা
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -1058,7 +1068,7 @@ function AdminDashboard({ username, onLogout }) {
     }
   };
 
-  // এমপ্লয়ী ডিলিট করা
+  // এমপ্লয়ী ডিলিট করা
   const handleDelete = async (id) => {
     if (!confirm('Are you sure you want to delete this employee?')) return;
     await api.delete(`/Employees/${id}`);
@@ -1150,7 +1160,7 @@ function AdminDashboard({ username, onLogout }) {
           </button>
         </div>
 
-        {/* এমপ্লয়ী অ্যাড/এডিট ফর্ম */}
+        {/* এমপ্লয়ী অ্যাড/এডিট ফর্ম */}
         {showForm && (
           <form onSubmit={handleSubmit} autoComplete="off" className="bg-white p-6 rounded-xl shadow-md mb-8 space-y-6">
             {/* ১. ছবি আপলোড ও অটো-স্ক্যান সেকশন */}
@@ -1195,7 +1205,7 @@ function AdminDashboard({ username, onLogout }) {
               </div>
             </div>
 
-            {/* ২. পোর্টাল অ্যাক্সেস কন্ট্রোল (নির্দিষ্ট সময় পর্যন্ত অ্যাক্সেস ও সাময়িক Hold) */}
+            {/* ২. পোর্টাল অ্যাক্সেস কন্ট্রোল (নির্দিষ্ট সময় পর্যন্ত অ্যাক্সেস ও সাময়িক Hold) */}
             <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4">
               <h3 className="font-bold text-[#006B43] mb-3 flex items-center gap-2 text-sm">
                 <Clock size={17} /> Portal Access Control (Expiry Date & Temporary Hold)
@@ -1496,7 +1506,7 @@ function AdminDashboard({ username, onLogout }) {
           </div>
         </div>
 
-        {/* এমপ্লয়ী লিস্ট টেবিল */}
+        {/* এমপ্লয়ী লিস্ট টেবিল */}
         <div className="bg-white rounded-xl shadow overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead className="bg-gray-50 border-b text-xs uppercase text-gray-600">
@@ -1514,7 +1524,7 @@ function AdminDashboard({ username, onLogout }) {
                 const status = getAccessStatus(emp);
                 return (
                   <tr key={emp.employeeId} className="hover:bg-gray-50">
-                    {/* এমপ্লয়ীর ছবি, নাম ও ১ মাস আগে Expiry Warning Signal */}
+                    {/* এমপ্লয়ীর ছবি, নাম ও ১ মাস আগে Expiry Warning Signal */}
                     <td className="p-4">
                       <div className="flex items-center gap-3 font-medium">
                         <Avatar photoUrl={emp.photoUrl} size="w-9 h-9" />
@@ -1629,11 +1639,12 @@ function Field({ label, children }) {
 }
 
 function ImageUploadBox({ label, imageUrl, uploading, onChange }) {
+  const src = resolveImageUrl(imageUrl);
   return (
     <div className="border-2 border-dashed border-gray-300 rounded-xl p-3 text-center bg-gray-50">
       <div className="text-xs font-semibold text-gray-700 mb-2">{label}</div>
-      {imageUrl ? (
-        <img src={imageUrl} alt={label} className="w-full h-28 object-cover rounded-lg mb-2 border" />
+      {src ? (
+        <img src={src} alt={label} className="w-full h-28 object-cover rounded-lg mb-2 border" />
       ) : (
         <div className="h-28 flex items-center justify-center text-gray-400 text-xs mb-2">
           No image selected
