@@ -1,0 +1,9 @@
+{
+  "appId": "com.ashik.employeeportal",
+  "appName": "Employee Portal",
+  "webDir": "dist",
+  "server": {
+    "url": "https://employee-portal-web-six.vercel.app",
+    "cleartext": false
+  }
+}
