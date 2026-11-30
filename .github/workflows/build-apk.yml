@@ -31,41 +31,78 @@ jobs:
 
       - name: Generate Absher App Icon and Splash
         run: |
-          if [ -f "public/absher-logo.png" ]; then
-            sudo apt-get update && sudo apt-get install -y python3-pil
-            python3 - << 'EOF'
-          import os
+          LOGO_FILE=$(ls public/absher-logo* 2>/dev/null | head -n 1)
+          if [ -z "$LOGO_FILE" ]; then
+            echo "ERROR: public/absher-logo* file not found!"
+            exit 1
+          fi
+          echo "Using logo file: $LOGO_FILE"
+          sudo apt-get update && sudo apt-get install -y python3-pil
+          python3 - "$LOGO_FILE" << 'EOF'
+          import os, sys
           from PIL import Image
 
+          logo_path = sys.argv[1]
           os.makedirs("assets", exist_ok=True)
-          src = Image.open("public/absher-logo.png").convert("RGBA")
+          src = Image.open(logo_path).convert("RGBA")
+          w, h = src.size
 
-          # 1. Legacy icon (1024x1024 white background)
+          # চারপাশের সামান্য প্রান্ত বাদ দেওয়া
+          crop_x = int(w * 0.02)
+          crop_y = int(h * 0.02)
+          inner = src.crop((crop_x, crop_y, w - crop_x, h - crop_y))
+
+          # সাদা ব্যাকগ্রাউন্ড স্বচ্ছ করে শুধু সবুজ লোগোর অংশটুকু ক্রপ করা
+          px = inner.load()
+          iw, ih = inner.size
+          min_x, min_y, max_x, max_y = iw, ih, 0, 0
+          for y in range(ih):
+              for x in range(iw):
+                  r, g, b, a = px[x, y]
+                  if r > 220 and g > 220 and b > 220:
+                      px[x, y] = (255, 255, 255, 0)
+                  else:
+                      if x < min_x: min_x = x
+                      if y < min_y: min_y = y
+                      if x > max_x: max_x = x
+                      if y > max_y: max_y = y
+
+          if max_x > min_x and max_y > min_y:
+              logo_clean = inner.crop((min_x, min_y, max_x + 1, max_y + 1))
+          else:
+              logo_clean = inner
+
+          # ছোট ছবিকেও পরিষ্কারভাবে বড় (upscale) করার ফাংশন
+          def fit_image(img, target_size):
+              cw, ch = img.size
+              scale = target_size / max(cw, ch)
+              return img.resize(
+                  (max(1, int(round(cw * scale))), max(1, int(round(ch * scale)))),
+                  Image.Resampling.LANCZOS
+              )
+
+          # ১. Legacy Icon (1024x1024 সাদা ব্যাকগ্রাউন্ডে ৭২% জুড়ে লোগো)
           icon = Image.new("RGBA", (1024, 1024), (255, 255, 255, 255))
-          fg_legacy = src.copy()
-          fg_legacy.thumbnail((820, 820), Image.Resampling.LANCZOS)
+          fg_legacy = fit_image(logo_clean, 740)
           icon.paste(fg_legacy, ((1024 - fg_legacy.width) // 2, (1024 - fg_legacy.height) // 2), fg_legacy)
           icon.convert("RGB").save("assets/icon-only.png")
 
-          # 2. Adaptive foreground (1024x1024 transparent with safe padding)
+          # ২. Android Adaptive Foreground (1024x1024-এ ৫২০ পিক্সেল জুড়ে লোগো)
           fg = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
-          fg_logo = src.copy()
-          fg_logo.thumbnail((600, 600), Image.Resampling.LANCZOS)
+          fg_logo = fit_image(logo_clean, 520)
           fg.paste(fg_logo, ((1024 - fg_logo.width) // 2, (1024 - fg_logo.height) // 2), fg_logo)
           fg.save("assets/icon-foreground.png")
 
-          # 3. Adaptive background (1024x1024 solid white)
+          # ৩. Android Adaptive Background (1024x1024 একদম সাদা)
           Image.new("RGB", (1024, 1024), (255, 255, 255)).save("assets/icon-background.png")
 
-          # 4. Splash screen (2732x2732 solid white with centered logo)
+          # ৪. Splash Screen (2732x2732 সাদা ব্যাকগ্রাউন্ডে মাঝখানে লোগো)
           splash = Image.new("RGBA", (2732, 2732), (255, 255, 255, 255))
-          sp_logo = src.copy()
-          sp_logo.thumbnail((720, 720), Image.Resampling.LANCZOS)
+          sp_logo = fit_image(logo_clean, 720)
           splash.paste(sp_logo, ((2732 - sp_logo.width) // 2, (2732 - sp_logo.height) // 2), sp_logo)
           splash.convert("RGB").save("assets/splash.png")
           EOF
-            npx --yes @capacitor/assets generate --android --iconBackgroundColor '#FFFFFF' --iconBackgroundColorDark '#FFFFFF' --splashBackgroundColor '#FFFFFF' --splashBackgroundColorDark '#121212'
-          fi
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#FFFFFF' --iconBackgroundColorDark '#FFFFFF' --splashBackgroundColor '#FFFFFF' --splashBackgroundColorDark '#121212'
 
       - name: Prepare Gradle and Build Debug APK
         run: |
