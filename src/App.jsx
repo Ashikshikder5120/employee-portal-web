@@ -7,8 +7,29 @@ import {
   LogOut, Plus, Trash2, Edit, Users, Phone, Search, Settings, Bell,
   ArrowLeft, Copy, Check, Home, UserCheck, Briefcase, LayoutGrid,
   MessageSquare, FileText, CreditCard, BookOpen, X, Upload, ShieldCheck,
-  Eye, EyeOff, PauseCircle, PlayCircle, AlertTriangle, Clock, Filter, ArrowUpDown
+  Eye, EyeOff, PauseCircle, PlayCircle, AlertTriangle, Clock, Filter, ArrowUpDown, Key
 } from 'lucide-react';
+
+// ফোনের নেটিভ অ্যাপ (Capacitor) কি না তা নির্ণয় করা
+const isNativeApp = () => Boolean(window.Capacitor?.isNativePlatform?.());
+
+// অ্যাডমিনের তৈরি করা ইউজারনেম ও পাসওয়ার্ড লোকাল ভল্টে সংরক্ষণের হেল্পার
+const CRED_STORAGE_KEY = 'employee_portal_saved_creds';
+
+const getSavedCredentialsMap = () => {
+  try {
+    return JSON.parse(localStorage.getItem(CRED_STORAGE_KEY) || '{}');
+  } catch {
+    return {};
+  }
+};
+
+const saveEmployeeCredential = (key, username, password) => {
+  if (!key || !username || !password || password === 'unchanged') return;
+  const map = getSavedCredentialsMap();
+  map[String(key)] = { username, password };
+  localStorage.setItem(CRED_STORAGE_KEY, JSON.stringify(map));
+};
 
 // তারিখ ফরম্যাট করার হেল্পার (DD/MM/YYYY)
 const formatDate = (iso) => {
@@ -104,6 +125,7 @@ function HomePage({ onLoginSuccess }) {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const native = isNativeApp();
 
   // লগইন সাবমিট হ্যান্ডলার
   const handleLogin = async (e) => {
@@ -124,9 +146,15 @@ function HomePage({ onLoginSuccess }) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col font-sans text-gray-800 bg-[#F5F6F7]">
+    <div
+      className="min-h-screen flex flex-col font-sans text-gray-800 bg-[#F5F6F7]"
+      style={{ paddingBottom: native ? 'max(env(safe-area-inset-bottom), 48px)' : undefined }}
+    >
       {/* টপ ন্যাভবার */}
-      <nav className="bg-white shadow-sm sticky top-0 z-50">
+      <nav
+        className="bg-white shadow-sm sticky top-0 z-50"
+        style={{ paddingTop: native ? 'max(env(safe-area-inset-top), 32px)' : undefined }}
+      >
         <div className="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
           <div className="flex items-center gap-3">
             <TopBrandLogos />
@@ -216,7 +244,7 @@ function HomePage({ onLoginSuccess }) {
   );
 }
 
-/* ==================== ২. এমপ্লয়ী ড্যাশবোর্ড (Real-Time Live Sync + Responsive) ==================== */
+/* ==================== ২. এমপ্লয়ী ড্যাশবোর্ড (Android Back Button + Safe Area + Live Sync) ==================== */
 function EmployeeAppShell({ username, onLogout }) {
   const [profile, setProfile] = useState(null);
   const [docLoading, setDocLoading] = useState(true);
@@ -224,10 +252,74 @@ function EmployeeAppShell({ username, onLogout }) {
   const [activeNav, setActiveNav] = useState('Home');
   const [fullScreenImage, setFullScreenImage] = useState(null);
   const [copiedText, setCopiedText] = useState('');
-  const [liveUpdatedToast, setLiveUpdatedToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
 
+  const native = isNativeApp();
   const profileRef = useRef(null);
   profileRef.current = profile;
+
+  const showToast = useCallback((msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(''), 2500);
+  }, []);
+
+  // ফোনের ব্যাক বাটন সাপোর্টসহ নেভিগেশন ফাংশন
+  const navigateTo = useCallback((nextScreen) => {
+    setScreen((prevScreen) => {
+      if (prevScreen !== nextScreen) {
+        window.history.pushState({ screen: nextScreen }, '');
+      }
+      return nextScreen;
+    });
+    if (nextScreen === 'home') {
+      setActiveNav('Home');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  // ফুল-স্ক্রিন ছবি ওপেন (ব্যাক বাটনে ছবি বন্ধ হবে)
+  const openFullScreenImage = useCallback((imgUrl) => {
+    window.history.pushState({ screen, fullScreen: true }, '');
+    setFullScreenImage(imgUrl);
+  }, [screen]);
+
+  const closeFullScreenImage = useCallback(() => {
+    if (window.history.state?.fullScreen) {
+      window.history.back();
+    } else {
+      setFullScreenImage(null);
+    }
+  }, []);
+
+  // ওপরের UI ব্যাক বাটন ক্লিক হ্যান্ডলার
+  const goBack = useCallback((fallbackScreen = 'home') => {
+    if (window.history.state?.screen && window.history.state.screen !== 'home') {
+      window.history.back();
+    } else {
+      setScreen(fallbackScreen);
+      if (fallbackScreen === 'home') setActiveNav('Home');
+    }
+  }, []);
+
+  // ফোনের হার্ডওয়্যার / জেসচার ব্যাক বাটন লিসেনার
+  useEffect(() => {
+    window.history.replaceState({ screen: 'home' }, '');
+
+    const handlePopState = (event) => {
+      const state = event.state;
+      if (!state?.fullScreen) {
+        setFullScreenImage(null);
+      }
+      const targetScreen = state?.screen || 'home';
+      setScreen(targetScreen);
+      if (targetScreen === 'home') {
+        setActiveNav('Home');
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   // ব্যাকগ্রাউন্ডে প্রোফাইল ডাটা ফেচ করা (Hold বা Expired হলে অটো লগআউট হবে)
   const fetchProfile = useCallback(async (silent = false) => {
@@ -235,8 +327,7 @@ function EmployeeAppShell({ username, onLogout }) {
       const res = await api.get('/Employees/my-profile');
       setProfile(res.data);
       if (silent) {
-        setLiveUpdatedToast(true);
-        setTimeout(() => setLiveUpdatedToast(false), 2500);
+        showToast('Profile updated live');
       }
     } catch (err) {
       const status = err.response?.status;
@@ -253,7 +344,7 @@ function EmployeeAppShell({ username, onLogout }) {
         setTimeout(() => setDocLoading(false), 400);
       }
     }
-  }, [onLogout]);
+  }, [onLogout, showToast]);
 
   useEffect(() => {
     fetchProfile(false);
@@ -310,9 +401,12 @@ function EmployeeAppShell({ username, onLogout }) {
 
   return (
     <div className="min-h-screen bg-[#F5F6F8] flex flex-col md:flex-row font-sans select-none">
-      {liveUpdatedToast && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 bg-[#006B43] text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg z-50">
-          Profile updated live
+      {toastMessage && (
+        <div
+          className="fixed left-1/2 -translate-x-1/2 bg-[#006B43] text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg z-50"
+          style={{ top: native ? 'max(env(safe-area-inset-top), 40px)' : '16px' }}
+        >
+          {toastMessage}
         </div>
       )}
 
@@ -330,7 +424,7 @@ function EmployeeAppShell({ username, onLogout }) {
             return (
               <button
                 key={item.id}
-                onClick={() => setScreen(item.id)}
+                onClick={() => navigateTo(item.id)}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition ${
                   active
                     ? 'bg-[#DDF0E6] text-[#006B43] font-semibold'
@@ -355,20 +449,49 @@ function EmployeeAppShell({ username, onLogout }) {
       </aside>
 
       {/* -------- মেইন কন্টেন্ট এরিয়া -------- */}
-      <div className="flex-1 flex flex-col min-h-screen pb-20 md:pb-8">
+      <div className="flex-1 flex flex-col min-h-screen pb-32 md:pb-8">
         {screen === 'home' && (
           <>
-            <header className="bg-white md:bg-[#F5F6F8] px-4 md:px-8 pt-4 pb-3 flex items-center justify-between sticky top-0 z-30 border-b md:border-b-0 border-gray-100">
+            <header
+              className="bg-white md:bg-[#F5F6F8] px-4 md:px-8 pt-4 pb-3 flex items-center justify-between sticky top-0 z-30 border-b md:border-b-0 border-gray-100"
+              style={{ paddingTop: native ? 'max(env(safe-area-inset-top), 34px)' : undefined }}
+            >
               <div className="md:hidden">
                 <TopBrandLogos />
               </div>
               <h1 className="hidden md:block text-xl font-bold text-[#1C1E21]">Dashboard</h1>
 
-              <div className="flex items-center gap-4 text-[#006B43]">
-                <Search size={20} strokeWidth={2} className="cursor-pointer" />
-                <Settings size={20} strokeWidth={2} className="cursor-pointer" />
-                <Bell size={20} strokeWidth={2} className="cursor-pointer" />
-                <button onClick={onLogout} title="Logout" className="text-red-600 md:hidden">
+              <div className="flex items-center gap-3 text-[#006B43]">
+                <button
+                  type="button"
+                  onClick={() => navigateTo('personalDetails')}
+                  className="p-2 rounded-full active:bg-emerald-50 touch-manipulation"
+                  title="Search Details"
+                >
+                  <Search size={20} strokeWidth={2} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('profile')}
+                  className="p-2 rounded-full active:bg-emerald-50 touch-manipulation"
+                  title="Profile Settings"
+                >
+                  <Settings size={20} strokeWidth={2} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => fetchProfile(true)}
+                  className="p-2 rounded-full active:bg-emerald-50 touch-manipulation"
+                  title="Refresh Profile"
+                >
+                  <Bell size={20} strokeWidth={2} />
+                </button>
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  title="Logout"
+                  className="text-red-600 md:hidden p-2 rounded-full active:bg-red-50 touch-manipulation"
+                >
                   <LogOut size={20} />
                 </button>
               </div>
@@ -377,8 +500,8 @@ function EmployeeAppShell({ username, onLogout }) {
             <div className="w-full max-w-5xl mx-auto px-4 md:px-8 pt-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
               <div className="lg:col-span-6 space-y-4">
                 <div
-                  onClick={() => setScreen('profile')}
-                  className="bg-white rounded-2xl p-4 shadow-[0_1px_4px_rgba(0,0,0,0.05)] flex items-center gap-4 cursor-pointer active:scale-[0.99] transition"
+                  onClick={() => navigateTo('profile')}
+                  className="bg-white rounded-2xl p-4 shadow-[0_1px_4px_rgba(0,0,0,0.05)] flex items-center gap-4 cursor-pointer active:scale-[0.99] transition touch-manipulation"
                 >
                   <Avatar photoUrl={profile?.photoUrl} size="w-14 h-16" />
                   <div className="flex-1">
@@ -400,7 +523,11 @@ function EmployeeAppShell({ username, onLogout }) {
                       Share your experience with Portal to help us improve.
                     </p>
                     <div className="text-right mt-2">
-                      <button className="text-[#006B43] font-semibold text-xs hover:underline">
+                      <button
+                        type="button"
+                        onClick={() => showToast('Thank you! Survey feature coming soon.')}
+                        className="text-[#006B43] font-semibold text-xs hover:underline py-1 px-2"
+                      >
                         Start Survey
                       </button>
                     </div>
@@ -411,15 +538,17 @@ function EmployeeAppShell({ username, onLogout }) {
                   <h3 className="font-bold text-[#1C1E21] text-base mb-3">Quick Access</h3>
                   <div className="grid grid-cols-2 gap-3">
                     <button
-                      onClick={() => setScreen('passport')}
-                      className="bg-white p-4 rounded-2xl shadow-[0_1px_4px_rgba(0,0,0,0.05)] flex items-center gap-3 text-left hover:border-[#006B43] border border-transparent transition"
+                      type="button"
+                      onClick={() => navigateTo('passport')}
+                      className="bg-white p-4 rounded-2xl shadow-[0_1px_4px_rgba(0,0,0,0.05)] flex items-center gap-3 text-left hover:border-[#006B43] border border-transparent transition touch-manipulation"
                     >
                       <BookOpen className="text-[#006B43]" size={22} />
                       <span className="text-sm font-medium text-gray-700">My Passport</span>
                     </button>
                     <button
-                      onClick={() => setScreen('residentId')}
-                      className="bg-white p-4 rounded-2xl shadow-[0_1px_4px_rgba(0,0,0,0.05)] flex items-center gap-3 text-left hover:border-[#006B43] border border-transparent transition"
+                      type="button"
+                      onClick={() => navigateTo('residentId')}
+                      className="bg-white p-4 rounded-2xl shadow-[0_1px_4px_rgba(0,0,0,0.05)] flex items-center gap-3 text-left hover:border-[#006B43] border border-transparent transition touch-manipulation"
                     >
                       <CreditCard className="text-[#006B43]" size={22} />
                       <span className="text-sm font-medium text-gray-700">Resident ID</span>
@@ -438,7 +567,7 @@ function EmployeeAppShell({ username, onLogout }) {
                   </div>
                 ) : profile?.digitalDocImageUrl ? (
                   <div
-                    onClick={() => setFullScreenImage(resolveImageUrl(profile.digitalDocImageUrl))}
+                    onClick={() => openFullScreenImage(resolveImageUrl(profile.digitalDocImageUrl))}
                     className="rounded-2xl overflow-hidden shadow-md border border-gray-200 bg-white cursor-pointer active:scale-[0.98] transition"
                   >
                     <img
@@ -455,7 +584,12 @@ function EmployeeAppShell({ username, onLogout }) {
               </div>
             </div>
 
-            <button className="fixed bottom-20 right-4 md:bottom-6 md:right-6 w-12 h-12 bg-[#006B43] text-white rounded-full shadow-lg flex items-center justify-center hover:bg-[#005535] z-30">
+            <button
+              type="button"
+              onClick={() => showToast('HR Support Chat: Contact your administrator.')}
+              style={{ bottom: native ? 'calc(max(env(safe-area-inset-bottom), 50px) + 72px)' : undefined }}
+              className="fixed bottom-20 right-4 md:bottom-6 md:right-6 w-12 h-12 bg-[#006B43] text-white rounded-full shadow-lg flex items-center justify-center hover:bg-[#005535] z-30 touch-manipulation"
+            >
               <MessageSquare size={22} />
             </button>
           </>
@@ -463,7 +597,7 @@ function EmployeeAppShell({ username, onLogout }) {
 
         {screen === 'profile' && (
           <>
-            <SubHeader title="My Profile" onBack={() => setScreen('home')} />
+            <SubHeader title="My Profile" onBack={() => goBack('home')} />
             <div className="w-full max-w-4xl mx-auto p-4 md:p-8 grid grid-cols-1 md:grid-cols-12 gap-5">
               <div className="md:col-span-5">
                 <div className="bg-white rounded-2xl p-6 shadow-[0_1px_4px_rgba(0,0,0,0.05)] text-center mt-8 md:mt-0 relative">
@@ -474,14 +608,15 @@ function EmployeeAppShell({ username, onLogout }) {
                   <div className="flex items-center justify-center gap-1.5 text-sm text-gray-500 mt-1">
                     <span>ID No. {idNumber}</span>
                     {idNumber !== '-' && (
-                      <button onClick={() => copyToClipboard(idNumber)} className="text-[#006B43]">
+                      <button type="button" onClick={() => copyToClipboard(idNumber)} className="text-[#006B43] p-1">
                         {copiedText === idNumber ? <Check size={15} /> : <Copy size={15} />}
                       </button>
                     )}
                   </div>
                   <button
-                    onClick={() => setScreen('personalDetails')}
-                    className="mt-4 text-[#006B43] font-semibold text-sm inline-flex items-center gap-1 hover:underline"
+                    type="button"
+                    onClick={() => navigateTo('personalDetails')}
+                    className="mt-4 text-[#006B43] font-semibold text-sm inline-flex items-center gap-1 hover:underline py-1.5 px-3 rounded-lg active:bg-emerald-50 touch-manipulation"
                   >
                     My Personal Details <ChevronRight size={16} />
                   </button>
@@ -491,15 +626,17 @@ function EmployeeAppShell({ username, onLogout }) {
               <div className="md:col-span-7 space-y-4">
                 <div className="grid grid-cols-2 gap-3">
                   <button
-                    onClick={() => setScreen('passport')}
-                    className="bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(0,0,0,0.05)] text-left space-y-4 active:scale-[0.98] transition"
+                    type="button"
+                    onClick={() => navigateTo('passport')}
+                    className="bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(0,0,0,0.05)] text-left space-y-4 active:scale-[0.98] transition touch-manipulation"
                   >
                     <BookOpen className="text-[#006B43]" size={26} strokeWidth={1.7} />
                     <div className="font-medium text-gray-800 text-sm">My Passport</div>
                   </button>
                   <button
-                    onClick={() => setScreen('residentId')}
-                    className="bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(0,0,0,0.05)] text-left space-y-4 active:scale-[0.98] transition"
+                    type="button"
+                    onClick={() => navigateTo('residentId')}
+                    className="bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(0,0,0,0.05)] text-left space-y-4 active:scale-[0.98] transition touch-manipulation"
                   >
                     <CreditCard className="text-[#006B43]" size={26} strokeWidth={1.7} />
                     <div className="font-medium text-gray-800 text-sm">My Resident ID</div>
@@ -507,14 +644,28 @@ function EmployeeAppShell({ username, onLogout }) {
                 </div>
 
                 <div className="bg-white rounded-2xl shadow-[0_1px_4px_rgba(0,0,0,0.05)] divide-y divide-gray-100">
-                  <div className="p-4 flex items-center gap-3.5 text-gray-700">
-                    <FileText className="text-[#006B43]" size={22} strokeWidth={1.7} />
-                    <span className="text-sm font-medium">My Visa</span>
-                  </div>
-                  <div className="p-4 flex items-center gap-3.5 text-gray-700">
-                    <CreditCard className="text-[#006B43]" size={22} strokeWidth={1.7} />
-                    <span className="text-sm font-medium">My Driving License</span>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => showToast('No active Visa records found.')}
+                    className="w-full p-4 flex items-center justify-between text-gray-700 active:bg-gray-50 touch-manipulation"
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <FileText className="text-[#006B43]" size={22} strokeWidth={1.7} />
+                      <span className="text-sm font-medium">My Visa</span>
+                    </div>
+                    <ChevronRight className="text-gray-400" size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => showToast('No Driving License records found.')}
+                    className="w-full p-4 flex items-center justify-between text-gray-700 active:bg-gray-50 touch-manipulation"
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <CreditCard className="text-[#006B43]" size={22} strokeWidth={1.7} />
+                      <span className="text-sm font-medium">My Driving License</span>
+                    </div>
+                    <ChevronRight className="text-gray-400" size={18} />
+                  </button>
                 </div>
 
                 <div className="bg-gradient-to-r from-[#005938] via-[#0B734B] to-[#3B9E75] rounded-2xl p-5 text-white flex justify-end items-center shadow-sm">
@@ -529,7 +680,7 @@ function EmployeeAppShell({ username, onLogout }) {
 
         {screen === 'passport' && (
           <>
-            <SubHeader title="My Passport" onBack={() => setScreen('profile')} />
+            <SubHeader title="My Passport" onBack={() => goBack('profile')} />
             <div className="w-full max-w-3xl mx-auto p-4 md:p-8 space-y-4">
               <div className="bg-white rounded-2xl p-4 shadow-[0_1px_4px_rgba(0,0,0,0.05)]">
                 <div className="text-xs text-gray-500">Amount deposit</div>
@@ -566,7 +717,7 @@ function EmployeeAppShell({ username, onLogout }) {
                     <img
                       src={resolveImageUrl(profile.passportImageUrl)}
                       alt="Passport"
-                      onClick={() => setFullScreenImage(resolveImageUrl(profile.passportImageUrl))}
+                      onClick={() => openFullScreenImage(resolveImageUrl(profile.passportImageUrl))}
                       className="w-full max-w-md h-48 object-cover rounded-xl border cursor-pointer"
                     />
                   </div>
@@ -578,7 +729,7 @@ function EmployeeAppShell({ username, onLogout }) {
 
         {screen === 'residentId' && (
           <>
-            <SubHeader title="My Resident ID" onBack={() => setScreen('profile')} />
+            <SubHeader title="My Resident ID" onBack={() => goBack('profile')} />
             <div className="w-full max-w-3xl mx-auto p-4 md:p-8">
               <div className="bg-white rounded-2xl p-5 shadow-[0_1px_4px_rgba(0,0,0,0.05)] space-y-4">
                 <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
@@ -603,12 +754,15 @@ function EmployeeAppShell({ username, onLogout }) {
         )}
 
         {screen === 'personalDetails' && (
-          <PersonalDetailsScreen profile={profile} onBack={() => setScreen('profile')} />
+          <PersonalDetailsScreen profile={profile} onBack={() => goBack('profile')} />
         )}
       </div>
 
       {/* মোবাইল বটম ন্যাভিগেশন */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-2 py-2 flex justify-around items-center z-40">
+      <nav
+        className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-2 pt-2 flex justify-around items-center z-40 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]"
+        style={{ paddingBottom: native ? 'max(env(safe-area-inset-bottom), 50px)' : '8px' }}
+      >
         {[
           { id: 'Home', label: 'Home', icon: Home },
           { id: 'Services', label: 'Services', icon: UserCheck },
@@ -621,16 +775,25 @@ function EmployeeAppShell({ username, onLogout }) {
           return (
             <button
               key={item.id}
+              type="button"
               onClick={() => {
                 setActiveNav(item.id);
-                if (item.id === 'Home') setScreen('home');
+                if (item.id === 'Home') {
+                  navigateTo('home');
+                } else if (item.id === 'Services') {
+                  navigateTo('profile');
+                } else if (item.id === 'Other') {
+                  navigateTo('personalDetails');
+                } else {
+                  showToast(`${item.label} section coming soon.`);
+                }
               }}
-              className={`flex flex-col items-center gap-0.5 px-2 py-0.5 ${
-                active ? 'text-[#006B43]' : 'text-gray-400'
+              className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl active:bg-emerald-50 touch-manipulation ${
+                active ? 'text-[#006B43]' : 'text-gray-500'
               }`}
             >
-              <Icon size={20} strokeWidth={active ? 2.4 : 1.7} />
-              <span className="text-[10px] font-medium">{item.label}</span>
+              <Icon size={21} strokeWidth={active ? 2.4 : 1.8} />
+              <span className="text-[11px] font-medium">{item.label}</span>
             </button>
           );
         })}
@@ -638,17 +801,25 @@ function EmployeeAppShell({ username, onLogout }) {
 
       {/* ফুল-স্ক্রিন ইমেজ ভিউয়ার */}
       {fullScreenImage && (
-        <div className="fixed inset-0 bg-[#121212]/95 z-50 flex items-center justify-center p-4">
+        <div
+          className="fixed inset-0 bg-[#121212]/95 z-50 flex items-center justify-center p-4"
+          style={{
+            paddingTop: native ? 'max(env(safe-area-inset-top), 40px)' : '16px',
+            paddingBottom: native ? 'max(env(safe-area-inset-bottom), 54px)' : '16px'
+          }}
+        >
           <button
-            onClick={() => setFullScreenImage(null)}
-            className="absolute top-5 right-5 text-white p-2 rounded-full bg-white/10 hover:bg-white/20 z-50"
+            type="button"
+            onClick={closeFullScreenImage}
+            style={{ top: native ? 'max(env(safe-area-inset-top), 40px)' : '20px' }}
+            className="absolute right-5 text-white p-2.5 rounded-full bg-white/15 hover:bg-white/25 z-50 touch-manipulation"
           >
             <X size={26} />
           </button>
           <img
             src={resolveImageUrl(fullScreenImage)}
             alt="Full Document"
-            className="max-w-full max-h-[85vh] rounded-xl object-contain shadow-2xl"
+            className="max-w-full max-h-[80vh] rounded-xl object-contain shadow-2xl"
           />
         </div>
       )}
@@ -695,12 +866,21 @@ function Avatar({ photoUrl, size = 'w-12 h-12' }) {
 }
 
 function SubHeader({ title, onBack }) {
+  const native = isNativeApp();
   return (
-    <header className="bg-[#F5F6F8] px-4 py-3.5 flex items-center gap-3 sticky top-0 z-30">
-      <button onClick={onBack} className="text-[#006B43] p-1">
-        <ArrowLeft size={22} />
+    <header
+      className="bg-white md:bg-[#F5F6F8] px-4 py-3 flex items-center gap-2 sticky top-0 z-30 shadow-[0_1px_3px_rgba(0,0,0,0.04)]"
+      style={{ paddingTop: native ? 'max(env(safe-area-inset-top), 34px)' : undefined }}
+    >
+      <button
+        type="button"
+        onClick={onBack}
+        aria-label="Go Back"
+        className="text-[#006B43] p-2.5 -ml-2 rounded-full hover:bg-emerald-50 active:bg-emerald-100 transition touch-manipulation flex items-center justify-center"
+      >
+        <ArrowLeft size={24} strokeWidth={2.3} />
       </button>
-      <h1 className="font-semibold text-gray-800 text-[17px]">{title}</h1>
+      <h1 className="font-semibold text-gray-800 text-[18px]">{title}</h1>
     </header>
   );
 }
@@ -713,7 +893,7 @@ function DetailItem({ label, value, copyable, copied, onCopy }) {
         <div className="text-sm text-gray-500 mt-0.5">{value}</div>
       </div>
       {copyable && (
-        <button onClick={onCopy} className="text-[#006B43] p-1.5 hover:bg-emerald-50 rounded-lg">
+        <button type="button" onClick={onCopy} className="text-[#006B43] p-2 hover:bg-emerald-50 rounded-lg touch-manipulation">
           {copied ? <Check size={17} /> : <Copy size={17} />}
         </button>
       )}
@@ -797,7 +977,7 @@ function PersonalDetailsScreen({ profile, onBack }) {
 function AccordionCard({ title, icon, isOpen, onToggle, children }) {
   return (
     <div className="bg-white rounded-2xl shadow-[0_1px_4px_rgba(0,0,0,0.05)] overflow-hidden">
-      <button onClick={onToggle} className="w-full px-4 py-4 flex items-center justify-between text-left">
+      <button type="button" onClick={onToggle} className="w-full px-4 py-4 flex items-center justify-between text-left touch-manipulation">
         <div className="flex items-center gap-3">
           {icon}
           <span className="font-semibold text-gray-800 text-sm">{title}</span>
@@ -809,7 +989,7 @@ function AccordionCard({ title, icon, isOpen, onToggle, children }) {
   );
 }
 
-/* ==================== ৩. অ্যাডমিন ড্যাশবোর্ড (Search, Sort, Filter, Hold, Access Expiry & 1-Month Signal) ==================== */
+/* ==================== ৩. অ্যাডমিন ড্যাশবোর্ড ==================== */
 const emptyForm = {
   username: '', password: '', fullName: '', photoUrl: '',
   isOnHold: false, accessExpiryDate: '',
@@ -838,20 +1018,79 @@ function AdminDashboard({ username, onLogout }) {
   const [scanning, setScanning] = useState(false);
   const [form, setForm] = useState(emptyForm);
 
-  // সার্চ, ফিল্টার ও সর্টিং স্টেট
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all'); // all | active | expiring | hold | expired
-  const [sortBy, setSortBy] = useState('newest'); // newest | name_asc | name_desc | expiry_asc | resident_id
+  // ইউজারনেম ও পাসওয়ার্ড দেখানোর ও কপি করার স্টেট
+  const [savedCreds, setSavedCreds] = useState(getSavedCredentialsMap);
+  const [visiblePasswords, setVisiblePasswords] = useState({});
+  const [copiedCredKey, setCopiedCredKey] = useState('');
 
-  // সব এমপ্লয়ীর তালিকা লোড করা
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('newest');
+  const native = isNativeApp();
+
   const loadEmployees = async () => {
     const res = await api.get('/Employees');
-    setEmployees(res.data);
+    const list = res.data || [];
+    setEmployees(list);
+
+    // নতুন তৈরি হওয়া ইউজারের username দিয়ে সংরক্ষিত পাসওয়ার্ডকে employeeId-এর সাথে লিংক করা
+    const currentMap = getSavedCredentialsMap();
+    let changed = false;
+    list.forEach((emp) => {
+      const uName = emp.user?.username || emp.username;
+      if (uName && currentMap[`user:${uName}`] && !currentMap[String(emp.employeeId)]) {
+        currentMap[String(emp.employeeId)] = currentMap[`user:${uName}`];
+        changed = true;
+      }
+    });
+    if (changed) {
+      localStorage.setItem(CRED_STORAGE_KEY, JSON.stringify(currentMap));
+    }
+    setSavedCreds(currentMap);
   };
 
   useEffect(() => { loadEmployees(); }, []);
 
-  // স্ট্যাটাস কাউন্ট হিসাব করা (Active, Expiring Soon, On Hold, Expired)
+  // ফোনের ব্যাক বাটন চাপলে অ্যাডমিন ফর্ম খোলা থাকলে সেটি বন্ধ হবে
+  useEffect(() => {
+    const handlePopState = () => {
+      if (showForm) {
+        setShowForm(false);
+        setEditingId(null);
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [showForm]);
+
+  const openFormWithHistory = () => {
+    window.history.pushState({ adminForm: true }, '');
+    setShowForm(true);
+  };
+
+  // নির্দিষ্ট এমপ্লয়ীর ইউজারনেম ও পাসওয়ার্ড বের করার হেল্পার
+  const getEmployeeCredentials = useCallback((emp) => {
+    const apiUsername = emp.user?.username || emp.username || '';
+    const byId = savedCreds[String(emp.employeeId)];
+    const byUser = apiUsername ? savedCreds[`user:${apiUsername}`] : null;
+    const record = byId || byUser || {};
+    return {
+      username: apiUsername || record.username || '-',
+      password: emp.user?.plainPassword || emp.plainPassword || record.password || ''
+    };
+  }, [savedCreds]);
+
+  const copyCredentialText = (key, text) => {
+    if (!text || text === '-') return;
+    navigator.clipboard.writeText(text);
+    setCopiedCredKey(key);
+    setTimeout(() => setCopiedCredKey(''), 1500);
+  };
+
+  const togglePasswordVisibility = (empId) => {
+    setVisiblePasswords((prev) => ({ ...prev, [empId]: !prev[empId] }));
+  };
+
   const stats = useMemo(() => {
     let active = 0;
     let expiring = 0;
@@ -873,21 +1112,20 @@ function AdminDashboard({ username, onLogout }) {
     return { total: employees.length, active, expiring, hold, expired };
   }, [employees]);
 
-  // সার্চ, ফিল্টার ও সর্ট করা তালিকা তৈরি
   const filteredEmployees = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
     const filtered = employees.filter((emp) => {
-      // ১. সার্চ চেক (Name, Resident ID, Passport No)
+      const cred = getEmployeeCredentials(emp);
       const matchesQuery =
         !q ||
         (emp.fullName || '').toLowerCase().includes(q) ||
         (emp.residentIdNumber || '').toLowerCase().includes(q) ||
-        (emp.passportNumber || '').toLowerCase().includes(q);
+        (emp.passportNumber || '').toLowerCase().includes(q) ||
+        (cred.username || '').toLowerCase().includes(q);
 
       if (!matchesQuery) return false;
 
-      // ২. স্ট্যাটাস ফিল্টার চেক
       const st = getAccessStatus(emp);
       if (statusFilter === 'active') return st.code === 'active' || st.code === 'expiring';
       if (statusFilter === 'expiring') return st.code === 'expiring';
@@ -896,7 +1134,6 @@ function AdminDashboard({ username, onLogout }) {
       return true;
     });
 
-    // ৩. সর্টিং
     return [...filtered].sort((a, b) => {
       if (sortBy === 'name_asc') return (a.fullName || '').localeCompare(b.fullName || '');
       if (sortBy === 'name_desc') return (b.fullName || '').localeCompare(a.fullName || '');
@@ -906,11 +1143,10 @@ function AdminDashboard({ username, onLogout }) {
         const db = b.user?.accessExpiryDate ? new Date(b.user.accessExpiryDate).getTime() : Number.MAX_SAFE_INTEGER;
         return da - db;
       }
-      return b.employeeId - a.employeeId; // newest first
+      return b.employeeId - a.employeeId;
     });
-  }, [employees, searchQuery, statusFilter, sortBy]);
+  }, [employees, searchQuery, statusFilter, sortBy, getEmployeeCredentials]);
 
-  // এক ক্লিকে ইউজারকে সাময়িক Hold / Activate করা
   const handleToggleHold = async (emp) => {
     try {
       await api.patch(`/Employees/${emp.employeeId}/toggle-hold`);
@@ -920,7 +1156,6 @@ function AdminDashboard({ username, onLogout }) {
     }
   };
 
-  // ছবি আপলোড + অটো-ক্রপ + অটো-স্ক্যান হ্যান্ডলার
   const handleImageUpload = async (e, fieldName) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -959,7 +1194,6 @@ function AdminDashboard({ username, onLogout }) {
     }
   };
 
-  // এডিট করা ডাটা দিয়ে নতুন Digital Document ছবি তৈরি ও আপলোড করা
   const handleRegenerateDocument = async () => {
     setUploadingField('digitalDocImageUrl');
     try {
@@ -976,12 +1210,12 @@ function AdminDashboard({ username, onLogout }) {
     }
   };
 
-  // এডিট মোড চালু করা
   const startEdit = (emp) => {
+    const cred = getEmployeeCredentials(emp);
     setEditingId(emp.employeeId);
     setForm({
-      username: 'unchanged',
-      password: 'unchanged',
+      username: cred.username !== '-' ? cred.username : '',
+      password: '',
       fullName: emp.fullName || '',
       photoUrl: resolveImageUrl(emp.photoUrl || ''),
       isOnHold: emp.user?.isOnHold ?? false,
@@ -1023,33 +1257,74 @@ function AdminDashboard({ username, onLogout }) {
       hajjEligible: !!emp.hajjDetail?.isEligible,
       lastHajjYear: emp.hajjDetail?.lastHajjYear || ''
     });
-    setShowForm(true);
+    openFormWithHistory();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // নতুন এমপ্লয়ী সেভ বা আপডেট করা
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const payload = {
-        ...form,
-        accessExpiryDate: form.accessExpiryDate || null,
-        sponsorshipTransfers: Number(form.sponsorshipTransfers) || 0,
-        lastHajjYear: form.lastHajjYear ? Number(form.lastHajjYear) : null,
-        dateOfBirth: form.dateOfBirth || null,
-        residentIdIssueDate: form.residentIdIssueDate || null,
-        residentIdExpiryDate: form.residentIdExpiryDate || null,
-        passportIssueDate: form.passportIssueDate || null,
-        passportExpiryDate: form.passportExpiryDate || null,
-        insuranceIssueDate: form.insuranceIssueDate || null,
-        insuranceExpiry: form.insuranceExpiry || null,
-      };
+      const cleanUsername = form.username.trim();
+      const cleanPassword = form.password.trim();
 
       if (editingId) {
+        const existingEmp = employees.find((item) => item.employeeId === editingId);
+        const existingUsername = existingEmp?.user?.username || existingEmp?.username || '';
+
+        const payload = {
+          ...form,
+          username: cleanUsername && cleanUsername !== existingUsername ? cleanUsername : 'unchanged',
+          password: cleanPassword ? cleanPassword : 'unchanged',
+          accessExpiryDate: form.accessExpiryDate || null,
+          sponsorshipTransfers: Number(form.sponsorshipTransfers) || 0,
+          lastHajjYear: form.lastHajjYear ? Number(form.lastHajjYear) : null,
+          dateOfBirth: form.dateOfBirth || null,
+          residentIdIssueDate: form.residentIdIssueDate || null,
+          residentIdExpiryDate: form.residentIdExpiryDate || null,
+          passportIssueDate: form.passportIssueDate || null,
+          passportExpiryDate: form.passportExpiryDate || null,
+          insuranceIssueDate: form.insuranceIssueDate || null,
+          insuranceExpiry: form.insuranceExpiry || null,
+        };
+
         await api.put(`/Employees/${editingId}`, payload);
+
+        const finalUsername = cleanUsername || existingUsername;
+        if (cleanPassword && finalUsername) {
+          saveEmployeeCredential(editingId, finalUsername, cleanPassword);
+          saveEmployeeCredential(`user:${finalUsername}`, finalUsername, cleanPassword);
+        } else if (finalUsername) {
+          const prevCred = getEmployeeCredentials(existingEmp);
+          if (prevCred.password) {
+            saveEmployeeCredential(editingId, finalUsername, prevCred.password);
+            saveEmployeeCredential(`user:${finalUsername}`, finalUsername, prevCred.password);
+          }
+        }
+
         alert('Employee details updated successfully!');
       } else {
-        await api.post('/Employees', payload);
+        const payload = {
+          ...form,
+          username: cleanUsername,
+          password: cleanPassword,
+          accessExpiryDate: form.accessExpiryDate || null,
+          sponsorshipTransfers: Number(form.sponsorshipTransfers) || 0,
+          lastHajjYear: form.lastHajjYear ? Number(form.lastHajjYear) : null,
+          dateOfBirth: form.dateOfBirth || null,
+          residentIdIssueDate: form.residentIdIssueDate || null,
+          residentIdExpiryDate: form.residentIdExpiryDate || null,
+          passportIssueDate: form.passportIssueDate || null,
+          passportExpiryDate: form.passportExpiryDate || null,
+          insuranceIssueDate: form.insuranceIssueDate || null,
+          insuranceExpiry: form.insuranceExpiry || null,
+        };
+
+        const res = await api.post('/Employees', payload);
+        if (res.data?.employeeId) {
+          saveEmployeeCredential(res.data.employeeId, cleanUsername, cleanPassword);
+        }
+        saveEmployeeCredential(`user:${cleanUsername}`, cleanUsername, cleanPassword);
+
         alert('New employee added successfully! (ID Version: 1 auto-saved)');
       }
 
@@ -1068,17 +1343,25 @@ function AdminDashboard({ username, onLogout }) {
     }
   };
 
-  // এমপ্লয়ী ডিলিট করা
   const handleDelete = async (id) => {
     if (!confirm('Are you sure you want to delete this employee?')) return;
     await api.delete(`/Employees/${id}`);
     loadEmployees();
   };
 
+  const editingEmployee = editingId ? employees.find((e) => e.employeeId === editingId) : null;
+  const editingSavedCred = editingEmployee ? getEmployeeCredentials(editingEmployee) : null;
+
   return (
-    <div className="min-h-screen bg-[#F5F6F7] pb-12">
+    <div
+      className="min-h-screen bg-[#F5F6F7] pb-24"
+      style={{ paddingBottom: native ? 'max(env(safe-area-inset-bottom), 64px)' : undefined }}
+    >
       {/* অ্যাডমিন ন্যাভবার */}
-      <nav className="bg-[#006B43] text-white px-6 py-4 flex justify-between items-center shadow">
+      <nav
+        className="bg-[#006B43] text-white px-6 py-4 flex justify-between items-center shadow sticky top-0 z-30"
+        style={{ paddingTop: native ? 'max(env(safe-area-inset-top), 34px)' : undefined }}
+      >
         <div className="flex items-center gap-2 font-bold text-lg">
           <Users size={22} /> Admin Panel ({username})
         </div>
@@ -1088,14 +1371,18 @@ function AdminDashboard({ username, onLogout }) {
       </nav>
 
       <div className="max-w-6xl mx-auto p-6">
-        {/* উপরের হেডার ও Add বাটন */}
         <div className="flex flex-wrap justify-between items-center gap-4 mb-5">
           <h2 className="text-2xl font-bold text-gray-800">All Employees ({stats.total})</h2>
           <button
             onClick={() => {
-              setEditingId(null);
-              setForm(emptyForm);
-              setShowForm(!showForm);
+              if (showForm) {
+                setShowForm(false);
+                setEditingId(null);
+              } else {
+                setEditingId(null);
+                setForm(emptyForm);
+                openFormWithHistory();
+              }
             }}
             className="bg-[#006B43] hover:bg-[#005535] text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium"
           >
@@ -1103,7 +1390,7 @@ function AdminDashboard({ username, onLogout }) {
           </button>
         </div>
 
-        {/* স্ট্যাটাস সামারি কার্ড (Active, Expiring Soon, On Hold, Expired) */}
+        {/* স্ট্যাটাস সামারি কার্ড */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
           <button
             onClick={() => setStatusFilter('all')}
@@ -1163,7 +1450,6 @@ function AdminDashboard({ username, onLogout }) {
         {/* এমপ্লয়ী অ্যাড/এডিট ফর্ম */}
         {showForm && (
           <form onSubmit={handleSubmit} autoComplete="off" className="bg-white p-6 rounded-xl shadow-md mb-8 space-y-6">
-            {/* ১. ছবি আপলোড ও অটো-স্ক্যান সেকশন */}
             <div>
               <h3 className="font-bold text-[#006B43] border-b pb-2 mb-4">1. Pictures Upload (Employee, Digital Doc, Passport)</h3>
               <div className="grid md:grid-cols-3 gap-4">
@@ -1205,7 +1491,6 @@ function AdminDashboard({ username, onLogout }) {
               </div>
             </div>
 
-            {/* ২. পোর্টাল অ্যাক্সেস কন্ট্রোল (নির্দিষ্ট সময় পর্যন্ত অ্যাক্সেস ও সাময়িক Hold) */}
             <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4">
               <h3 className="font-bold text-[#006B43] mb-3 flex items-center gap-2 text-sm">
                 <Clock size={17} /> Portal Access Control (Expiry Date & Temporary Hold)
@@ -1266,37 +1551,70 @@ function AdminDashboard({ username, onLogout }) {
               </div>
             </div>
 
-            {/* ৩. লগইন ও ব্যক্তিগত তথ্য */}
             <div>
               <h3 className="font-bold text-[#006B43] border-b pb-2 mb-4">2. Login & Personal Details</h3>
+
+              {/* এডিট মোডে বর্তমান সংরক্ষিত ইউজারনেম ও পাসওয়ার্ড বক্স */}
+              {editingId && (
+                <div className="mb-4 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div className="flex flex-wrap items-center gap-4">
+                    <span className="font-bold text-amber-900 flex items-center gap-1.5">
+                      <Key size={15} /> Current Login Info:
+                    </span>
+                    <span>
+                      Username: <strong className="font-mono text-gray-900">{editingSavedCred?.username || '-'}</strong>
+                    </span>
+                    <span>
+                      Saved Password:{' '}
+                      <strong className="font-mono text-gray-900">
+                        {editingSavedCred?.password ? editingSavedCred.password : 'Not cached on this device (set a new one below)'}
+                      </strong>
+                    </span>
+                  </div>
+                  {editingSavedCred?.password && (
+                    <button
+                      type="button"
+                      onClick={() => copyCredentialText('edit-pass', editingSavedCred.password)}
+                      className="bg-white border border-amber-300 text-amber-900 px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1 hover:bg-amber-100"
+                    >
+                      {copiedCredKey === 'edit-pass' ? <Check size={13} /> : <Copy size={13} />}
+                      {copiedCredKey === 'edit-pass' ? 'Copied' : 'Copy Password'}
+                    </button>
+                  )}
+                </div>
+              )}
+
               <div className="grid md:grid-cols-3 gap-4">
-                {!editingId && (
-                  <>
-                    <Field label="Login Username *">
-                      <input required autoComplete="off" placeholder="e.g. emp101" className="w-full border p-2 rounded" value={form.username} onChange={e => setForm({...form, username: e.target.value})} />
-                    </Field>
-                    <Field label="Login Password *">
-                      <div className="relative">
-                        <input
-                          required
-                          type={showEmpPassword ? 'text' : 'password'}
-                          autoComplete="new-password"
-                          placeholder="Password"
-                          className="w-full border p-2 pe-9 rounded"
-                          value={form.password}
-                          onChange={e => setForm({...form, password: e.target.value})}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowEmpPassword(!showEmpPassword)}
-                          className="absolute inset-y-0 end-2.5 flex items-center text-gray-500 hover:text-[#006B43]"
-                        >
-                          {showEmpPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-                        </button>
-                      </div>
-                    </Field>
-                  </>
-                )}
+                <Field label={editingId ? 'Login Username' : 'Login Username *'}>
+                  <input
+                    required={!editingId}
+                    autoComplete="off"
+                    placeholder="e.g. emp101"
+                    className="w-full border p-2 rounded"
+                    value={form.username}
+                    onChange={e => setForm({ ...form, username: e.target.value })}
+                  />
+                </Field>
+                <Field label={editingId ? 'New Password (optional to reset)' : 'Login Password *'}>
+                  <div className="relative">
+                    <input
+                      required={!editingId}
+                      type={showEmpPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      placeholder={editingId ? 'Leave blank to keep current' : 'Password'}
+                      className="w-full border p-2 pe-9 rounded"
+                      value={form.password}
+                      onChange={e => setForm({ ...form, password: e.target.value })}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowEmpPassword(!showEmpPassword)}
+                      className="absolute inset-y-0 end-2.5 flex items-center text-gray-500 hover:text-[#006B43]"
+                    >
+                      {showEmpPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                    </button>
+                  </div>
+                </Field>
                 <Field label="Full Name *">
                   <input required placeholder="e.g. NAIM FAKIR" className="w-full border p-2 rounded" value={form.fullName} onChange={e => setForm({...form, fullName: e.target.value})} />
                 </Field>
@@ -1343,7 +1661,6 @@ function AdminDashboard({ username, onLogout }) {
               </div>
             </div>
 
-            {/* ৪. রেসিডেন্ট আইডি তথ্য */}
             <div>
               <h3 className="font-bold text-[#006B43] border-b pb-2 mb-4">
                 3. Resident ID Details <span className="text-xs font-normal text-gray-500">(ID Version will be auto-saved as 1)</span>
@@ -1361,7 +1678,6 @@ function AdminDashboard({ username, onLogout }) {
               </div>
             </div>
 
-            {/* ৫. পাসপোর্ট তথ্য */}
             <div>
               <h3 className="font-bold text-[#006B43] border-b pb-2 mb-4">4. Passport Details</h3>
               <div className="grid md:grid-cols-3 gap-4">
@@ -1389,7 +1705,6 @@ function AdminDashboard({ username, onLogout }) {
               </div>
             </div>
 
-            {/* ৬. স্পন্সর, হেলথ ইনস্যুরেন্স ও হজ্ব তথ্য */}
             <div>
               <h3 className="font-bold text-[#006B43] border-b pb-2 mb-4">5. Sponsor, Health Insurance & Hajj Details</h3>
               <div className="grid md:grid-cols-3 gap-4">
@@ -1452,14 +1767,13 @@ function AdminDashboard({ username, onLogout }) {
 
         {/* সার্চ, ফিল্টার ও সর্টিং বার */}
         <div className="bg-white p-4 rounded-xl shadow-sm mb-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-          {/* সার্চ বক্স (Name, Resident ID, Passport No) */}
           <div className="relative flex-1">
             <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by Name, Resident ID, or Passport No..."
+              placeholder="Search by Name, Username, Resident ID, or Passport No..."
               className="w-full border border-gray-200 rounded-lg pl-10 pr-8 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#006B43]"
             />
             {searchQuery && (
@@ -1472,7 +1786,6 @@ function AdminDashboard({ username, onLogout }) {
             )}
           </div>
 
-          {/* ফিল্টার ও সর্ট ড্রপডাউন */}
           <div className="flex flex-wrap gap-2">
             <div className="flex items-center gap-1.5 border border-gray-200 rounded-lg px-2.5 py-1.5 bg-gray-50">
               <Filter size={15} className="text-[#006B43]" />
@@ -1512,6 +1825,7 @@ function AdminDashboard({ username, onLogout }) {
             <thead className="bg-gray-50 border-b text-xs uppercase text-gray-600">
               <tr>
                 <th className="p-4">Employee</th>
+                <th className="p-4">Login Info (User / Pass)</th>
                 <th className="p-4">Resident ID</th>
                 <th className="p-4">Passport No</th>
                 <th className="p-4">Access Until</th>
@@ -1522,9 +1836,11 @@ function AdminDashboard({ username, onLogout }) {
             <tbody className="divide-y text-sm">
               {filteredEmployees.map((emp) => {
                 const status = getAccessStatus(emp);
+                const cred = getEmployeeCredentials(emp);
+                const isPassVisible = !!visiblePasswords[emp.employeeId];
+
                 return (
                   <tr key={emp.employeeId} className="hover:bg-gray-50">
-                    {/* এমপ্লয়ীর ছবি, নাম ও ১ মাস আগে Expiry Warning Signal */}
                     <td className="p-4">
                       <div className="flex items-center gap-3 font-medium">
                         <Avatar photoUrl={emp.photoUrl} size="w-9 h-9" />
@@ -1532,7 +1848,6 @@ function AdminDashboard({ username, onLogout }) {
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-semibold text-gray-800">{emp.fullName}</span>
 
-                            {/* ১ মাস (৩০ দিন) আগে নামের পাশে Warning Signal */}
                             {status.code === 'expiring' && (
                               <span
                                 title="Access expiring within 1 month"
@@ -1550,13 +1865,68 @@ function AdminDashboard({ username, onLogout }) {
                       </div>
                     </td>
 
+                    {/* ইউজারনেম ও পাসওয়ার্ড দেখার ও কপি করার কলাম */}
+                    <td className="p-4 text-xs">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-gray-400">User:</span>
+                          <span className="font-mono font-semibold text-gray-800">{cred.username}</span>
+                          {cred.username !== '-' && (
+                            <button
+                              type="button"
+                              onClick={() => copyCredentialText(`u-${emp.employeeId}`, cred.username)}
+                              className="text-[#006B43] hover:bg-emerald-50 p-1 rounded"
+                              title="Copy Username"
+                            >
+                              {copiedCredKey === `u-${emp.employeeId}` ? <Check size={13} /> : <Copy size={13} />}
+                            </button>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-gray-400">Pass:</span>
+                          {cred.password ? (
+                            <>
+                              <span className="font-mono font-semibold text-gray-800">
+                                {isPassVisible ? cred.password : '••••••••'}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => togglePasswordVisibility(emp.employeeId)}
+                                className="text-gray-500 hover:text-[#006B43] p-1 rounded"
+                                title={isPassVisible ? 'Hide Password' : 'Show Password'}
+                              >
+                                {isPassVisible ? <EyeOff size={13} /> : <Eye size={13} />}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => copyCredentialText(`p-${emp.employeeId}`, cred.password)}
+                                className="text-[#006B43] hover:bg-emerald-50 p-1 rounded"
+                                title="Copy Password"
+                              >
+                                {copiedCredKey === `p-${emp.employeeId}` ? <Check size={13} /> : <Copy size={13} />}
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => startEdit(emp)}
+                              className="text-amber-700 hover:underline font-medium"
+                              title="Click to set/view password"
+                            >
+                              Set / Reset
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+
                     <td className="p-4 font-mono text-xs">{emp.residentIdNumber || '-'}</td>
                     <td className="p-4 font-mono text-xs">{emp.passportNumber || '-'}</td>
                     <td className="p-4 text-xs text-gray-600">
                       {emp.user?.accessExpiryDate ? formatDate(emp.user.accessExpiryDate) : 'Unlimited'}
                     </td>
 
-                    {/* স্ট্যাটাস ব্যাজ */}
                     <td className="p-4">
                       {status.code === 'hold' && (
                         <span className="bg-orange-100 text-orange-700 px-2.5 py-1 rounded-full text-xs font-semibold">
@@ -1580,7 +1950,6 @@ function AdminDashboard({ username, onLogout }) {
                       )}
                     </td>
 
-                    {/* অ্যাকশন বাটন: Hold/Activate, Edit, Delete */}
                     <td className="p-4 text-right space-x-1.5 whitespace-nowrap">
                       <button
                         onClick={() => handleToggleHold(emp)}
@@ -1616,7 +1985,7 @@ function AdminDashboard({ username, onLogout }) {
 
               {filteredEmployees.length === 0 && (
                 <tr>
-                  <td colSpan="6" className="p-8 text-center text-gray-400">
+                  <td colSpan="7" className="p-8 text-center text-gray-400">
                     No matching employees found.
                   </td>
                 </tr>
