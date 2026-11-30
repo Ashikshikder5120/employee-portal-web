@@ -2,15 +2,15 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "http://employeeportalapi26.runasp.net/api/:path*"
+      "destination": "https://employeeportalapi26.runasp.net/api/:path*"
     },
     {
       "source": "/hubs/:path*",
-      "destination": "http://employeeportalapi26.runasp.net/hubs/:path*"
+      "destination": "https://employeeportalapi26.runasp.net/hubs/:path*"
     },
     {
       "source": "/uploads/:path*",
-      "destination": "http://employeeportalapi26.runasp.net/uploads/:path*"
+      "destination": "https://employeeportalapi26.runasp.net/uploads/:path*"
     }
   ]
 }
