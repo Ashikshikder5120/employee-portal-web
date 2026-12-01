@@ -45,16 +45,10 @@ jobs:
           logo_path = sys.argv[1]
           os.makedirs("assets", exist_ok=True)
           src = Image.open(logo_path).convert("RGBA")
-          w, h = src.size
-
-          # চারপাশের সামান্য প্রান্ত বাদ দেওয়া
-          crop_x = int(w * 0.02)
-          crop_y = int(h * 0.02)
-          inner = src.crop((crop_x, crop_y, w - crop_x, h - crop_y))
 
           # সাদা ব্যাকগ্রাউন্ড স্বচ্ছ করে শুধু সবুজ লোগোর অংশটুকু ক্রপ করা
-          px = inner.load()
-          iw, ih = inner.size
+          px = src.load()
+          iw, ih = src.size
           min_x, min_y, max_x, max_y = iw, ih, 0, 0
           for y in range(ih):
               for x in range(iw):
@@ -68,11 +62,10 @@ jobs:
                       if y > max_y: max_y = y
 
           if max_x > min_x and max_y > min_y:
-              logo_clean = inner.crop((min_x, min_y, max_x + 1, max_y + 1))
+              logo_clean = src.crop((min_x, min_y, max_x + 1, max_y + 1))
           else:
-              logo_clean = inner
+              logo_clean = src
 
-          # ছোট ছবিকেও পরিষ্কারভাবে বড় (upscale) করার ফাংশন
           def fit_image(img, target_size):
               cw, ch = img.size
               scale = target_size / max(cw, ch)
@@ -81,24 +74,24 @@ jobs:
                   Image.Resampling.LANCZOS
               )
 
-          # ১. Legacy Icon (1024x1024 সাদা ব্যাকগ্রাউন্ডে ৭২% জুড়ে লোগো)
+          # ১. Legacy Icon (1024x1024 সাদা ব্যাকগ্রাউন্ডে বড় লোগো)
           icon = Image.new("RGBA", (1024, 1024), (255, 255, 255, 255))
-          fg_legacy = fit_image(logo_clean, 740)
+          fg_legacy = fit_image(logo_clean, 780)
           icon.paste(fg_legacy, ((1024 - fg_legacy.width) // 2, (1024 - fg_legacy.height) // 2), fg_legacy)
           icon.convert("RGB").save("assets/icon-only.png")
 
-          # ২. Android Adaptive Foreground (1024x1024-এ ৫২০ পিক্সেল জুড়ে লোগো)
+          # ২. Android Adaptive Foreground (1024x1024 সেফ জোনের ভেতর বড় ও স্পষ্ট লোগো)
           fg = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
-          fg_logo = fit_image(logo_clean, 520)
+          fg_logo = fit_image(logo_clean, 660)
           fg.paste(fg_logo, ((1024 - fg_logo.width) // 2, (1024 - fg_logo.height) // 2), fg_logo)
           fg.save("assets/icon-foreground.png")
 
-          # ৩. Android Adaptive Background (1024x1024 একদম সাদা)
+          # ৩. Android Adaptive Background (1024x1024 সাদা)
           Image.new("RGB", (1024, 1024), (255, 255, 255)).save("assets/icon-background.png")
 
           # ৪. Splash Screen (2732x2732 সাদা ব্যাকগ্রাউন্ডে মাঝখানে লোগো)
           splash = Image.new("RGBA", (2732, 2732), (255, 255, 255, 255))
-          sp_logo = fit_image(logo_clean, 720)
+          sp_logo = fit_image(logo_clean, 820)
           splash.paste(sp_logo, ((2732 - sp_logo.width) // 2, (2732 - sp_logo.height) // 2), sp_logo)
           splash.convert("RGB").save("assets/splash.png")
           EOF
